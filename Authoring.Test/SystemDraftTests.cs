@@ -378,6 +378,43 @@ public class SystemDraftTests
                 p.Kind == DraftProblemKind.DomainRule && p.NodeId == check.Id);
     }
 
+    /* AU-15. Asked only once everything else was right, the mismatch would appear after the author had fixed
+       every other problem. The duplicate name is one the system would refuse too, and is still reported once for
+       each node that has it. */
+    [Fact]
+    public void ARelationshipAcrossDimensionalitiesIsReportedBesideOtherProblems()
+    {
+        var draft = SystemDraft.Create("bad relationship, and more", "");
+        var mass = draft.AddVariable("m", Dimensionality.Mass);
+        var length = draft.AddVariable("l", Dimensionality.Length);
+        var alsoMass = draft.AddVariable("m", Dimensionality.Mass);
+
+        var across = draft.AddRelationship(BinaryOperatorType.DefinitelyLessThan);
+        across.LhsId = mass.Id;
+        across.RhsId = length.Id;
+
+        var within = draft.AddRelationship(BinaryOperatorType.DefinitelyLessThan);
+        within.LhsId = mass.Id;
+        within.RhsId = alsoMass.Id;
+
+        draft.Validate().Select(p => (p.Kind, p.NodeId)).Should().BeEquivalentTo(
+        [
+            (DraftProblemKind.DuplicateName, mass.Id),
+            (DraftProblemKind.DuplicateName, alsoMass.Id),
+            (DraftProblemKind.DomainRule, across.Id),
+        ]);
+    }
+
+    /* A draft that cannot build is still asked about its relationships, and its own id plays no part in that. */
+    [Fact]
+    public void ABlankDraftIdDoesNotHideTheDraftsOtherProblems()
+    {
+        var draft = SystemDraft.Create("no id", "", "");
+        draft.AddExpression();
+
+        draft.Validate().Should().ContainSingle().Which.Kind.Should().Be(DraftProblemKind.TypeNotChosen);
+    }
+
     [Fact]
     public void AnEqualityWithNoAgreementRuleIsReported()
     {

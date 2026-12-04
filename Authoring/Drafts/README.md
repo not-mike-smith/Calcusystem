@@ -50,6 +50,8 @@ constructors, so a node cannot exist outside the draft holding it.
   had, so references held elsewhere stay good.
 - **A problem names its node.** `DraftProblem.NodeId` is null only for a problem about the draft as a whole.
 - **Building reads the draft and nothing else.** No ambient state, no connection to a previously built system.
+- **A build reports every problem at once**, including a relationship whose sides have different
+  dimensionalities.
 - **One cause gives one problem.** A node above a failed one is not reported as well, and neither is a node that
   only depends on a cycle.
 - **A reused id keeps every node.** Adding a node with an id the draft already holds keeps both, and the build
@@ -110,7 +112,7 @@ constructors, so a node cannot exist outside the draft holding it.
 
 ## Related
 
-`Enums/` · `Calcusystem.DimensionedExpression.Systems` (`ExpressionSystem`, what a draft builds).
+`Builders/` (`ModelBuilder`, for writing a model in C#) · `Enums/` · `Calcusystem.DimensionedExpression.Systems` (`ExpressionSystem`, what a draft builds).
 
 See the [assembly README](../README.md) for why a second mutable model exists at all, and for how the two
 build passes divide the work with the domain.
