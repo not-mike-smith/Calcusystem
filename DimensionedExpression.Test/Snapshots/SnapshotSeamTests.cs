@@ -10,6 +10,7 @@ using Calcusystem.DimensionedExpression.Provenance;
 using Calcusystem.DimensionedExpression.Snapshots;
 using Calcusystem.DimensionedExpression.Systems;
 using Calcusystem.Measurement.Enums;
+using Calcusystem.Measurement.Exceptions;
 using Calcusystem.Measurement.Primitives;
 using Calcusystem.Measurement.Uncertainties;
 using FluentAssertions;
@@ -76,6 +77,18 @@ public class SnapshotSeamTests
         restored.Value.Should().BeNull();
         restored.Dimensionality.Should().Be(original.Dimensionality);
         restored.UnsetVariables().Should().Equal(restored);
+    }
+
+    /* Spec A, S3-6. Taking the value's dimensionality instead would rebuild a different variable than the one
+       declared, and every node above it would change dimensionality with it. */
+    [Fact]
+    public void AVariableSnapshotWhoseValueDisagreesWithItsDimensionalityIsRefused()
+    {
+        var snapshot = Leaf("x", 1).GetSnapshot() with { Dimensionality = Dimensionality.Length.GetSnapshot() };
+
+        var act = () => Variable.FromSnapshot(snapshot);
+
+        act.Should().Throw<IncompatibleDimensionsException>();
     }
 
     [Fact]
