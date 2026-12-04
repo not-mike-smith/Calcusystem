@@ -214,7 +214,8 @@ public class ModelBuilderTests
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
-    public void APowerOfZeroOrOneThrowsAndAddsNothing(int exponent)
+    [InlineData(int.MinValue)]
+    public void AnExponentAPowerDoesNotTakeThrowsAndAddsNothing(int exponent)
     {
         var bldr = NewBuilder();
         var x = bldr.Variable("x", Meters(4));
@@ -297,7 +298,7 @@ public class ModelBuilderTests
         bldr.Build().ValueOrThrow().Relationships.Should().BeEmpty();
     }
 
-    // ── Modelling mistakes ───────────────────────────────────────────────────
+    // ── Modeling mistakes ───────────────────────────────────────────────────
 
     /* Spec A acceptance 2. */
     [Fact]
@@ -382,6 +383,18 @@ public class ModelBuilderTests
         node.ToString().Length.Should().BeLessThan(100);
     }
 
+    /* A power is built as a product, which is not what the author wrote. */
+    [Theory]
+    [InlineData(2)]
+    [InlineData(-2)]
+    public void APowerTooLongToShowIsStillCalledAPower(int exponent)
+    {
+        var bldr = NewBuilder();
+        var x = bldr.Variable(new string('x', 70), Meters(1));
+
+        bldr.Power(x, exponent).ToString().Should().Be("Power(…)");
+    }
+
     [Fact]
     public void TheBuilderCanBeUsedAgainAfterABuild()
     {
@@ -440,6 +453,20 @@ public class ModelBuilderTests
     [MemberData(nameof(UsesOfAHandle))]
     public void ANullHandleIsRefused(string use, Action<ModelBuilder, ExpressionHandle> call) =>
         FluentActions.Invoking(() => call(NewBuilder(), null!)).Should().Throw<ArgumentException>(use);
+
+    [Fact]
+    public void ARefusedHandleIsNamedByTheParameterItWasPassedAs()
+    {
+        var bldr = NewBuilder();
+        var a = bldr.Variable("a", Meters(1));
+        var stranger = NewBuilder().Variable("x", Meters(1));
+
+        bldr.Invoking(b => b.Quotient(a, null!)).Should().Throw<ArgumentNullException>().WithParameterName("denominator");
+        bldr.Invoking(b => b.Quotient(stranger, a)).Should().Throw<ArgumentException>().WithParameterName("numerator");
+        bldr.Invoking(b => b.Sum([a, stranger])).Should().Throw<ArgumentException>().WithParameterName("addends");
+        bldr.Invoking(b => b.Compare(a, BinaryOperatorType.DefinitelyLessThan, stranger))
+            .Should().Throw<ArgumentException>().WithParameterName("rhs");
+    }
 
     [Fact]
     public void ANullArgumentThrows()

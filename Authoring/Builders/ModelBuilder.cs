@@ -15,7 +15,7 @@ namespace Calcusystem.Authoring.Builders;
 /// <summary>Builds a model in C#: add its expressions and relationships, then <see cref="Build"/> it.</summary>
 /// <remarks>
 /// <para>
-/// <b>A modelling mistake does not throw.</b> Dimensions that do not agree, or a name used twice, come back from
+/// <b>A modeling mistake does not throw.</b> Dimensions that do not agree, or a name used twice, come back from
 /// <see cref="Build"/>, all of them at once.
 /// </para>
 /// <para>
@@ -84,7 +84,7 @@ public sealed class ModelBuilder
         IEnumerable<ExpressionHandle> addends,
         string? name = null,
         UncertaintyCorrelation correlation = UncertaintyCorrelation.Uncorrelated) =>
-        AddComputed(ExpressionDraftType.Sum, addends, name, correlation);
+        AddComputed(ExpressionDraftType.Sum, Own(addends), name, correlation);
 
     /// <summary>Adds the product of <paramref name="factors"/>.</summary>
     /// <remarks>
@@ -95,31 +95,31 @@ public sealed class ModelBuilder
         IEnumerable<ExpressionHandle> factors,
         string? name = null,
         UncertaintyCorrelation correlation = UncertaintyCorrelation.Uncorrelated) =>
-        AddComputed(ExpressionDraftType.Product, factors, name, correlation);
+        AddComputed(ExpressionDraftType.Product, Own(factors), name, correlation);
 
     /// <summary>Adds <paramref name="numerator"/> divided by <paramref name="denominator"/>.</summary>
     public ExpressionHandle Quotient(ExpressionHandle numerator, ExpressionHandle denominator, string? name = null) =>
-        AddComputed(ExpressionDraftType.Quotient, [numerator, denominator], name);
+        AddComputed(ExpressionDraftType.Quotient, [Own(numerator), Own(denominator)], name);
 
     /// <summary>Adds the negation of <paramref name="operand"/>.</summary>
     public ExpressionHandle Negated(ExpressionHandle operand, string? name = null) =>
-        AddComputed(ExpressionDraftType.Negated, [operand], name);
+        AddComputed(ExpressionDraftType.Negated, [Own(operand)], name);
 
     /// <summary>Adds one divided by <paramref name="operand"/>.</summary>
     public ExpressionHandle Reciprocal(ExpressionHandle operand, string? name = null) =>
-        AddComputed(ExpressionDraftType.Reciprocal, [operand], name);
+        AddComputed(ExpressionDraftType.Reciprocal, [Own(operand)], name);
 
     /// <summary>Adds the square root of <paramref name="operand"/>, whose dimensional exponents must be even.</summary>
     public ExpressionHandle Sqrt(ExpressionHandle operand, string? name = null) =>
-        AddComputed(ExpressionDraftType.Sqrt, [operand], name);
+        AddComputed(ExpressionDraftType.Sqrt, [Own(operand)], name);
 
     /// <summary>Adds <c>e</c> raised to <paramref name="operand"/>, which must be dimensionless.</summary>
     public ExpressionHandle Exponential(ExpressionHandle operand, string? name = null) =>
-        AddComputed(ExpressionDraftType.Exponential, [operand], name);
+        AddComputed(ExpressionDraftType.Exponential, [Own(operand)], name);
 
     /// <summary>Adds the natural log of <paramref name="operand"/>, which must be dimensionless.</summary>
     public ExpressionHandle NaturalLog(ExpressionHandle operand, string? name = null) =>
-        AddComputed(ExpressionDraftType.NaturalLog, [operand], name);
+        AddComputed(ExpressionDraftType.NaturalLog, [Own(operand)], name);
 
     /// <summary>Adds <paramref name="operand"/> raised to a whole power.</summary>
     /// <param name="operand">What to raise.</param>
@@ -134,26 +134,26 @@ public sealed class ModelBuilder
     {
         Own(operand);
 
-        if (exponent is 0 or 1)
+        if (exponent is 0 or 1 or int.MinValue)
         {
             throw new ArgumentOutOfRangeException(
                 nameof(exponent), exponent, "A power takes an exponent of 2 or more, or of -1 or less.");
         }
 
-        var text = $"{nameof(Power)}({operand}, {exponent.ToString(CultureInfo.InvariantCulture)})";
+        var written = (nameof(Power), $"{operand}, {exponent.ToString(CultureInfo.InvariantCulture)}");
 
         if (exponent < 0)
         {
-            var inverted = exponent == -1 ? operand : Power(operand, checked(-exponent));
-            return AddComputed(ExpressionDraftType.Reciprocal, [inverted], name, text: text);
+            var inverted = exponent == -1 ? operand : Power(operand, -exponent);
+            return AddComputed(ExpressionDraftType.Reciprocal, [inverted], name, written: written);
         }
 
         return AddComputed(
             ExpressionDraftType.Product,
-            Enumerable.Repeat(operand, exponent),
+            [.. Enumerable.Repeat(operand, exponent)],
             name,
             UncertaintyCorrelation.Correlated,
-            text);
+            written);
     }
 
     /// <summary>Asserts that two expressions are equal.</summary>
@@ -271,30 +271,30 @@ public sealed class ModelBuilder
         draft.Dimensionality = dimensionality;
         draft.Value = value;
         draft.Provenance = provenance;
-        return Handle(draft, type.ToString());
+        return Handle(draft, type.ToString(), type.ToString());
     }
 
     /// <param name="type">The kind of node.</param>
-    /// <param name="operands">Its operands, in order.</param>
+    /// <param name="operands">Its operands, in order, already checked to be this builder's.</param>
     /// <param name="name">Its name, or null for none.</param>
     /// <param name="correlation">How its operands are correlated.</param>
-    /// <param name="text">What to call it, where its kind and operands are not what the caller wrote.</param>
+    /// <param name="written">The call the caller wrote, where it was not the kind and the operands.</param>
     private ExpressionHandle AddComputed(
         ExpressionDraftType type,
-        IEnumerable<ExpressionHandle> operands,
+        IReadOnlyList<ExpressionHandle> operands,
         string? name,
         UncertaintyCorrelation correlation = UncertaintyCorrelation.Uncorrelated,
-        string? text = null)
+        (string Method, string Arguments)? written = null)
     {
-        ArgumentNullException.ThrowIfNull(operands);
         ThrowIfUndefined(correlation);
-        var owned = operands.Select(Own).ToList();
 
         var draft = _draft.AddExpression(type);
         draft.Name = name;
-        draft.OperandIds.AddRange(owned.Select(operand => operand.Id));
+        draft.OperandIds.AddRange(operands.Select(operand => operand.Id));
         draft.UncertaintyCorrelation = correlation;
-        return Handle(draft, text ?? Call(type.ToString(), owned));
+
+        var (method, arguments) = written ?? (type.ToString(), string.Join(", ", operands));
+        return Handle(draft, method, $"{method}({arguments})");
     }
 
     private RelationshipDraft AddRelationship(
@@ -314,17 +314,28 @@ public sealed class ModelBuilder
         draft.Name = name;
         draft.Description = description;
         draft.Provenance = provenance;
-        _descriptions.Add(draft.Id, Named(Call(type.ToString(), [lhs, rhs]), name));
+        _descriptions.Add(draft.Id, Named($"{type}({lhs}, {rhs})", name));
         return draft;
     }
 
-    private ExpressionHandle Own(ExpressionHandle handle)
+    /// <summary>The handle, once it is known to be this builder's.</summary>
+    private ExpressionHandle Own(
+        ExpressionHandle handle,
+        [CallerArgumentExpression(nameof(handle))] string? parameter = null)
     {
-        ArgumentNullException.ThrowIfNull(handle);
+        ArgumentNullException.ThrowIfNull(handle, parameter);
 
         return ReferenceEquals(handle.Builder, this)
             ? handle
-            : throw new ArgumentException($"'{handle}' belongs to another builder.", nameof(handle));
+            : throw new ArgumentException($"'{handle}' belongs to another builder.", parameter);
+    }
+
+    private List<ExpressionHandle> Own(
+        IEnumerable<ExpressionHandle> handles,
+        [CallerArgumentExpression(nameof(handles))] string? parameter = null)
+    {
+        ArgumentNullException.ThrowIfNull(handles, parameter);
+        return [.. handles.Select(handle => Own(handle, parameter))];
     }
 
     private static void ThrowIfUndefined<TEnum>(
@@ -338,19 +349,16 @@ public sealed class ModelBuilder
         }
     }
 
-    private ExpressionHandle Handle(ExpressionDraft draft, string text)
+    private ExpressionHandle Handle(ExpressionDraft draft, string method, string text)
     {
         _descriptions.Add(draft.Id, Named(text, draft.Name));
 
         var label = draft.Name is { Length: > 0 } name ? name
             : text.Length <= LongestOperandShown ? text
-            : $"{draft.Type}(…)";
+            : $"{method}(…)";
 
         return new ExpressionHandle(this, draft.Id, label);
     }
 
     private static string Named(string text, string? name) => string.IsNullOrEmpty(name) ? text : $"{text} '{name}'";
-
-    private static string Call(string kind, IEnumerable<ExpressionHandle> operands) =>
-        $"{kind}({string.Join(", ", operands)})";
 }

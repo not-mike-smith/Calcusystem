@@ -233,9 +233,13 @@ public sealed class SystemDraft
         var built = BuildExpressions(candidates, found, unbuildable);
         var operators = BuildRelationships(expressionIds, built, found, unbuildable);
 
-        // Rebuilt empty and then added to, so a relationship the system refuses is reported on that relationship.
-        var system = ExpressionSystem.FromSnapshot(
-            new ExpressionSystemSnapshot(Id, Name, Description, [], [], [], [], []), built);
+        // Started empty and then added to, so a relationship the system refuses is reported on that relationship.
+        // Where the draft has problems already the system is only asked about relationships and never returned, so
+        // it does not take the draft's id, which may itself be unusable.
+        var system = found.Count == 0
+            ? ExpressionSystem.FromSnapshot(
+                new ExpressionSystemSnapshot(Id, Name, Description, [], [], [], [], []), built)
+            : ExpressionSystem.Create(Name, Description);
 
         // Not guarded: an expression can be refused here only for a name another node has, and every such name
         // was reported above, so this line is not reached with one. A throw would be a defect in this class.

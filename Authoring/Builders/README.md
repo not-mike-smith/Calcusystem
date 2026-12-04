@@ -6,7 +6,7 @@ Building a model in C#: a typed layer over `SystemDraft` that works with names a
 
 | Type | Kind | Role |
 | --- | --- | --- |
-| `ModelBuilder` | sealed class | One method for each kind of expression, `Power`, three methods for relationships, and `Build`. |
+| `ModelBuilder` | sealed class | One method for each kind of expression, `Power`, methods for relationships, and `Build`. |
 | `ExpressionHandle` | sealed class | What an expression method returns. Pass it as an operand to the same builder. |
 | `BuildResultExtensions` | static class | `ValueOrThrow()`, for a caller that wants an exception and not a failure. |
 | `ModelBuildException` | sealed exception | What it throws. Its message lists every problem, and `Problems` holds them. |
@@ -53,7 +53,7 @@ if (! bldr.Build().TryGetValue(out var system, out var failure)
 
 ## Guarantees
 
-- **A modelling mistake never throws.** `Build` reports every mistake at once, as `SystemDraft.Build` does.
+- **A modeling mistake never throws.** `Build` reports every mistake at once, as `SystemDraft.Build` does.
 - **A programming mistake throws where it is made**, and adds nothing to the model: a null argument, a handle from
   another builder, an undefined enum value, or an exponent of 0 or 1.
 - **Each problem's message starts with the node it is about:** its kind, its operands, and its name if it has one.
@@ -64,7 +64,7 @@ if (! bldr.Build().TryGetValue(out var system, out var failure)
 
 - **A handle has no value and no dimensionality.** The expression does not exist until the model is built. Find it by
   name in the built system. An expression with no name cannot be found that way.
-- **An empty name is a modelling mistake, and a null one a programming mistake,** where a name is required.
+- **An empty name is a modeling mistake, and a null one a programming mistake,** where a name is required.
 - **`Product([r, r])` treats its two factors as independent,** which understates the uncertainty of a square. Use
   `Power(r, 2)`, which correlates `r` with itself and with nothing else in the product around it.
 - **`Quotient` takes no correlation,** though a `QuotientExpression` has one. It is always uncorrelated here.

@@ -405,6 +405,16 @@ public class SystemDraftTests
         ]);
     }
 
+    /* A draft that cannot build is still asked about its relationships, and its own id plays no part in that. */
+    [Fact]
+    public void ABlankDraftIdDoesNotHideTheDraftsOtherProblems()
+    {
+        var draft = SystemDraft.Create("no id", "", "");
+        draft.AddExpression();
+
+        draft.Validate().Should().ContainSingle().Which.Kind.Should().Be(DraftProblemKind.TypeNotChosen);
+    }
+
     [Fact]
     public void AnEqualityWithNoAgreementRuleIsReported()
     {
