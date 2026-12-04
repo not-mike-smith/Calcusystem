@@ -54,7 +54,7 @@ A dashed arrow means *design together*, not *finish first*. Decide how propagati
 
 | Feature set | Status | Spec |
 | --- | --- | --- |
-| A — Building a model in C# code | In progress: slices 1 (names), 2 (fixed values) and 3 (build through snapshots) done | [Draft](specs/A-building-a-model.md) |
+| A — Building a model in C# code | In progress: slices 1 (names), 2 (fixed values), 3 (build through snapshots) and 4 (the model builder) done | [Draft](specs/A-building-a-model.md) |
 | B — Saving and loading | Not started | [Draft](specs/B-saving-and-loading.md) |
 | C — The editor | C1 not started; an editor exists (see M4.5) | Not written; UX still settling |
 | D — The solver | Coarse decomposition done | Not written |
@@ -120,8 +120,8 @@ Depends on: the retroactive Authoring spec (see Chores), because every C# model 
 **Model builder:**
 
 - [x] `SystemDraft.Build` builds every node through snapshots.
-- [ ] A typed model builder over `SystemDraft`, with handles; one shape for every kind, an optional name, and no id.
-- [ ] The power helper: `Power(x, n)` builds its own correlated product, with a reciprocal for negative `n`.
+- [x] A typed model builder over `SystemDraft`, with handles; one shape for every kind, an optional name, and no id.
+- [x] The power helper: `Power(x, n)` builds its own correlated product, with a reciprocal for negative `n`.
 - [ ] **Factory-construct the binary operators** — mirror the provenance pattern for `IBinaryOperator`'s concrete types: keep the classes public but make their construction flow through a single factory (public types, internal ctors). Improves discoverability of the operator taxonomy and keeps the deserializer's operator switch aligned with one place. Surfaced during the provenance work. *Whether constructors become internal is now Spec A Q1.*
 
 **Printer:**

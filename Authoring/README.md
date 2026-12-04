@@ -33,6 +33,10 @@ So the flexibility goes in a separate model rather than into the domain types. *
 
 ## Using it
 
+**To write a model in C#, use [`ModelBuilder`](Builders/README.md).** It takes names and operands, never ids, and builds through a draft, so it reports mistakes the same way.
+
+**To edit a model, as a front-end does, use a `SystemDraft`:**
+
 ```csharp
 using Calcusystem.Authoring.Drafts;
 using Calcusystem.Authoring.Enums;
@@ -111,7 +115,7 @@ So the two cannot disagree about whether a draft is valid. Had `Validate` been w
 
 ## Scope boundaries
 
-**What belongs here:** holding a system under construction, reporting what stands between it and a built one, and building it.
+**What belongs here:** holding a system under construction, writing one in C#, reporting what stands between it and a built one, and building it.
 
 **What does NOT belong here:**
 

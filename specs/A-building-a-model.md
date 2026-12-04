@@ -302,7 +302,7 @@ Each slice can merge on its own. The retroactive Authoring spec comes first (sec
 1. **Names.** `Variable.Symbol` becomes `Name` in the domain, snapshots, drafts, the wire, the API reports, the Examples' presentation and the editor. Computed nodes gain a name. Validity rules, uniqueness (`DuplicateName`, an atomic `Add`), and lookup by name. **Done** (decisions S1-1 to S1-7).
 2. **Fixed values.** The leaf interfaces; constant, reference value and scalar nodes; the `Givens` list; and snapshot, draft, wire and vocabulary forms. **Done** (decisions S2-1 to S2-11).
 3. **Build through snapshots.** `SystemDraft.Build` builds every node, and the system itself, through `FromSnapshot`. `Variable.FromSnapshot` refuses a value whose dimensionality is not the declared one. **Done** (decisions S3-1 to S3-6).
-4. **The model builder,** including handles and the power helper.
+4. **The model builder,** including handles and the power helper. **Done** (decisions S4-1 to S4-7).
 5. **The printer,** including correlation marks.
 6. **The Example rewrite** and README updates. The Analysis and Serialization tests move to the builder too (decision S3-2).
 7. **Constructors.** Every domain constructor becomes internal and takes one shape (decisions S3-3 to S3-5). Fixes the Known Bugs F11 and F12, which are about which ids are accepted (decision S4-7).

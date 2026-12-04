@@ -362,11 +362,13 @@ public class ModelBuilderTests
         var bldr = NewBuilder();
         var length = bldr.Variable("L", Meters(1));
         var mass = bldr.Variable("m", Kilograms(1));
-        bldr.Compare(length, BinaryOperatorType.DefinitelyLessThan, mass);
+        bldr.Compare(length, BinaryOperatorType.DefinitelyLessThan, mass, name: "limit");
 
         var problem = Problems(bldr).Should().ContainSingle().Which;
 
-        problem.Message.Should().StartWith("DefinitelyLessThan(L, m): ").And.NotContain(problem.NodeId!);
+        problem.Message.Should()
+            .StartWith("DefinitelyLessThan(L, m) 'limit': Relationship DefinitelyLessThan(L, m) 'limit' compares")
+            .And.NotContain(problem.NodeId!);
     }
 
     /* Written out in full, each level would name the one below it twice: 2⁶⁰ names for the last. */
@@ -474,11 +476,15 @@ public class ModelBuilderTests
             () => bldr.Product([a], correlation: (UncertaintyCorrelation)99),
             () => bldr.Equality(a, a, default, SolvingRole.Equation),
             () => bldr.Equality(a, a, AgreementRule.Mutual, default),
+            () => bldr.SimpleComparison(a, a, default),
             () => bldr.Compare(a, (BinaryOperatorType)99, a),
         ];
 
         foreach (var call in calls) call.Should().Throw<ArgumentOutOfRangeException>();
-        bldr.Build().ValueOrThrow().DerivedExpressions.Should().BeEmpty();
+
+        var system = bldr.Build().ValueOrThrow();
+        system.DerivedExpressions.Should().BeEmpty();
+        system.Relationships.Should().BeEmpty();
     }
 
     // ── ValueOrThrow ─────────────────────────────────────────────────────────

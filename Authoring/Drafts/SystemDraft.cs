@@ -5,6 +5,7 @@ using Calcusystem.Core.Identity;
 using Calcusystem.Core.Interfaces;
 using Calcusystem.DimensionedExpression.BinaryOperators;
 using Calcusystem.DimensionedExpression.Enums;
+using Calcusystem.DimensionedExpression.Exceptions;
 using Calcusystem.DimensionedExpression.Expressions;
 using Calcusystem.DimensionedExpression.Interfaces;
 using Calcusystem.DimensionedExpression.Names;
@@ -232,15 +233,18 @@ public sealed class SystemDraft
         var built = BuildExpressions(candidates, found, unbuildable);
         var operators = BuildRelationships(expressionIds, built, found, unbuildable);
 
-        if (found.Count > 0) return Stopped(found);
-
         // Rebuilt empty and then added to, so a relationship the system refuses is reported on that relationship.
         var system = ExpressionSystem.FromSnapshot(
             new ExpressionSystemSnapshot(Id, Name, Description, [], [], [], [], []), built);
 
         // Not guarded: an expression can be refused here only for a name another node has, and every such name
         // was reported above, so this line is not reached with one. A throw would be a defect in this class.
-        foreach (var expression in built.Expressions) system.Add(expression);
+        if (found.Count == 0)
+        {
+            foreach (var expression in built.Expressions) system.Add(expression);
+        }
+
+        // Added even where the draft has other problems, so a relationship the system refuses is reported with them.
         foreach (var op in operators) TryAdd(system, op, found);
 
         return found.Count > 0 ? Stopped(found) : system;
@@ -267,6 +271,10 @@ public sealed class SystemDraft
         try
         {
             system.Add(op);
+        }
+        catch (DuplicateNameException) when (found.Any(p => p.Kind is DraftProblemKind.DuplicateName))
+        {
+            // Already reported, on each node that has the name.
         }
         catch (Exception e)
         {
