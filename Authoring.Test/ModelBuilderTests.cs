@@ -187,9 +187,7 @@ public class ModelBuilderTests
 
         p.KmsValue.Should().BeApproximately(value, 1e-12);
         p.RelativeUncertainty.Should().BeApproximately(relative, 1e-12);
-        system.Find("p")!.Dimensionality.Should().Be(
-            Enumerable.Repeat(Dimensionality.Length, Math.Abs(exponent))
-                .Aggregate(Dimensionality.Dimensionless, (d, l) => exponent > 0 ? d * l : d / l));
+        system.Find("p")!.Dimensionality.Should().Be(Dimensionality.Length * exponent);
     }
 
     /* Spec A acceptance 6: the shape of I = ½·m·r², where r is correlated with itself and not with m. One flat
@@ -367,9 +365,7 @@ public class ModelBuilderTests
 
         var problem = Problems(bldr).Should().ContainSingle().Which;
 
-        problem.Message.Should()
-            .StartWith("DefinitelyLessThan(L, m) 'limit': Relationship DefinitelyLessThan(L, m) 'limit' compares")
-            .And.NotContain(problem.NodeId!);
+        problem.Message.Should().StartWith("DefinitelyLessThan(L, m) 'limit': It compares ").And.NotContain(problem.NodeId!);
     }
 
     /* Written out in full, each level would name the one below it twice: 2⁶⁰ names for the last. */

@@ -74,7 +74,7 @@ A `DraftProblem` has a `Kind`, the `NodeId` at fault, and a `Message`. The messa
 | AU-27 | `OperandMissing` | An expression has an empty operand slot, or a relationship has an empty side. | That node |
 | AU-28 | `OperandCountWrong` | A unary kind (Negated, Reciprocal, Sqrt, Exponential, NaturalLog) does not have exactly one operand, a quotient does not have exactly two, or a sum or product has none. | That expression |
 | AU-29 | `RelationshipRuleMissing` | An equality has no `Agreement` or no `SolvingRole`, or a simple comparison has no `Rule`. | That relationship |
-| AU-30 | `DomainRule` | The domain refused to construct the node, or `ExpressionSystem.Add` refused a relationship (sides of different dimensionality). The message is the domain's exception message. | That node |
+| AU-30 | `DomainRule` | The domain refused to construct the node, or a relationship's sides have different dimensionalities. The message is the domain's: its exception's, or the answer of `RelationshipRule.Problem`. | That node |
 | AU-40 | `RoleNotAllowed` | A relationship other than an equality states a solving role other than `Requirement`. | That relationship |
 | AU-41 | `DuplicateName` | Two or more nodes have the same valid name: expressions, relationships, or both. Reported **once for each node** that has it, in addition to any other problem (as `DuplicateId` is). A node with a duplicate name is still built, so nodes referring to it are still checked. An invalid name is never a duplicate. | Each node with that name |
 | AU-42 | `NameMissing` | A variable, a constant or a reference value has no name. *Widened by Spec A slice 2.* | That node |
@@ -107,7 +107,7 @@ Tests: `ANodeWithNoKindChosenIsReported`, `AVariableWithNoDimensionalityIsReport
 
 | Id | Rule | Test |
 | --- | --- | --- |
-| AU-38 | The draft checks only shape: AU-23 to AU-29, AU-31, AU-41 to AU-43, and AU-48. What makes a name valid is the domain's rule, asked through `NodeName.Problem` and reported as `NameInvalid`. Which value a fixed value accepts is the domain's rule too, asked through `FixedValueRule.Problem` and reported as `FixedValueInvalid` (AU-49). Every other rule comes from the domain, through `DomainRule`. A rule added to a domain constructor is reported by drafts with no change to `Authoring`. | `ASumOfDisagreeingDimensionalitiesIsReportedAsTheDomainStatesIt` |
+| AU-38 | The draft checks only shape: AU-23 to AU-29, AU-31, AU-41 to AU-43, and AU-48. What makes a name valid is the domain's rule, asked through `NodeName.Problem` and reported as `NameInvalid`. Which value a fixed value accepts is the domain's rule too, asked through `FixedValueRule.Problem` and reported as `FixedValueInvalid` (AU-49). Which two sides a relationship can relate is asked through `RelationshipRule.Problem` and reported as `DomainRule`. Every other rule comes from the domain, through `DomainRule`. A rule added to a domain constructor is reported by drafts with no change to `Authoring`. | `ASumOfDisagreeingDimensionalitiesIsReportedAsTheDomainStatesIt` |
 | AU-39 | `ExpressionDraftType` covers exactly the expression kinds the domain can rebuild, and neither enum has a member equal to zero. | `DraftTypeCoverageTests` |
 
 ## 5a. Names

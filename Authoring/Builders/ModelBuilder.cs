@@ -140,7 +140,7 @@ public sealed class ModelBuilder
                 nameof(exponent), exponent, "A power takes an exponent of 2 or more, or of -1 or less.");
         }
 
-        var written = (nameof(Power), $"{operand}, {exponent.ToString(CultureInfo.InvariantCulture)}");
+        var written = $"{nameof(Power)}({operand}, {exponent.ToString(CultureInfo.InvariantCulture)})";
 
         if (exponent < 0)
         {
@@ -251,10 +251,10 @@ public sealed class ModelBuilder
             : built;
     }
 
-    /// <summary>The problem with its node described, and the node's id replaced where the message quotes it.</summary>
+    /// <summary>The problem, with its message starting with the node it is about.</summary>
     private DraftProblem Described(DraftProblem problem) =>
         problem.NodeId is { } id && _descriptions.TryGetValue(id, out var description)
-            ? problem with { Message = $"{description}: {problem.Message.Replace($"'{id}'", description)}" }
+            ? problem with { Message = $"{description}: {problem.Message}" }
             : problem;
 
     private ExpressionHandle AddQuantity(
@@ -271,7 +271,7 @@ public sealed class ModelBuilder
         draft.Dimensionality = dimensionality;
         draft.Value = value;
         draft.Provenance = provenance;
-        return Handle(draft, type.ToString(), type.ToString());
+        return Handle(draft, type.ToString());
     }
 
     /// <param name="type">The kind of node.</param>
@@ -284,7 +284,7 @@ public sealed class ModelBuilder
         IReadOnlyList<ExpressionHandle> operands,
         string? name,
         UncertaintyCorrelation correlation = UncertaintyCorrelation.Uncorrelated,
-        (string Method, string Arguments)? written = null)
+        string? written = null)
     {
         ThrowIfUndefined(correlation);
 
@@ -292,9 +292,7 @@ public sealed class ModelBuilder
         draft.Name = name;
         draft.OperandIds.AddRange(operands.Select(operand => operand.Id));
         draft.UncertaintyCorrelation = correlation;
-
-        var (method, arguments) = written ?? (type.ToString(), string.Join(", ", operands));
-        return Handle(draft, method, $"{method}({arguments})");
+        return Handle(draft, written ?? $"{type}({string.Join(", ", operands)})");
     }
 
     private RelationshipDraft AddRelationship(
@@ -349,13 +347,13 @@ public sealed class ModelBuilder
         }
     }
 
-    private ExpressionHandle Handle(ExpressionDraft draft, string method, string text)
+    private ExpressionHandle Handle(ExpressionDraft draft, string text)
     {
         _descriptions.Add(draft.Id, Named(text, draft.Name));
 
         var label = draft.Name is { Length: > 0 } name ? name
             : text.Length <= LongestOperandShown ? text
-            : $"{method}(…)";
+            : $"{text[..text.IndexOf('(')]}(…)";
 
         return new ExpressionHandle(this, draft.Id, label);
     }
