@@ -19,7 +19,7 @@ namespace Calcusystem.Authoring.Builders;
 /// <see cref="Build"/>, all of them at once.
 /// </para>
 /// <para>
-/// A programming mistake throws: a null argument, a handle from another builder
+/// A programming mistake throws: a null argument, a receipt from another builder
 /// (<see cref="ArgumentException"/>), or an enum value that is not defined. A call that throws adds nothing.
 /// </para>
 /// </remarks>
@@ -47,41 +47,41 @@ public sealed class ModelBuilder
     }
 
     /// <summary>Adds a variable with a value, whose dimensionality it takes.</summary>
-    public ExpressionHandle Variable(string name, Measurand value, IProvenance? provenance = null)
+    public ExpressionReceipt Variable(string name, Measurand value, IProvenance? provenance = null)
     {
         ArgumentNullException.ThrowIfNull(value);
         return AddQuantity(ExpressionDraftType.Variable, name, value.Dimensionality, value, provenance);
     }
 
     /// <summary>Adds a variable with no value yet: an unknown, or an input to set on the built system.</summary>
-    public ExpressionHandle Variable(string name, Dimensionality dimensionality, IProvenance? provenance = null) =>
+    public ExpressionReceipt Variable(string name, Dimensionality dimensionality, IProvenance? provenance = null) =>
         AddQuantity(ExpressionDraftType.Variable, name, dimensionality, value: null, provenance);
 
     /// <summary>Adds a constant: a named value with no uncertainty, which cannot change once built.</summary>
-    public ExpressionHandle Constant(string name, Quantity value, IProvenance? provenance = null) =>
+    public ExpressionReceipt Constant(string name, Quantity value, IProvenance? provenance = null) =>
         AddQuantity(
             ExpressionDraftType.Constant, name, value.Dimensionality, value.WithoutUncertainty(), provenance);
 
     /// <summary>Adds a reference value: a named value with uncertainty, which cannot change once built.</summary>
     /// <remarks>A value with no uncertainty is reported by <see cref="Build"/>. Use <see cref="Constant"/> for one.</remarks>
-    public ExpressionHandle ReferenceValue(string name, Measurand value, IProvenance? provenance = null)
+    public ExpressionReceipt ReferenceValue(string name, Measurand value, IProvenance? provenance = null)
     {
         ArgumentNullException.ThrowIfNull(value);
         return AddQuantity(ExpressionDraftType.ReferenceValue, name, value.Dimensionality, value, provenance);
     }
 
     /// <summary>Adds a scalar: an unnamed, dimensionless, exact coefficient, such as the 2 in <c>2·π·r</c>.</summary>
-    public ExpressionHandle Scalar(double value)
+    public ExpressionReceipt Scalar(double value)
     {
         var draft = _draft.AddScalar(value);
         var number = value.ToString(CultureInfo.InvariantCulture);
         _descriptions.Add(draft.Id, $"{nameof(Scalar)} {number}");
-        return new ExpressionHandle(this, draft.Id, number);
+        return new ExpressionReceipt(this, draft.Id, number);
     }
 
     /// <summary>Adds the sum of <paramref name="addends"/>, which must share a dimensionality.</summary>
-    public ExpressionHandle Sum(
-        IEnumerable<ExpressionHandle> addends,
+    public ExpressionReceipt Sum(
+        IEnumerable<ExpressionReceipt> addends,
         string? name = null,
         UncertaintyCorrelation correlation = UncertaintyCorrelation.Uncorrelated) =>
         AddComputed(ExpressionDraftType.Sum, Own(addends), name, correlation);
@@ -91,34 +91,34 @@ public sealed class ModelBuilder
     /// The correlation applies to every factor alike. For a factor used more than once, pass
     /// <see cref="Power"/> as one factor, so that only the repeated factor is correlated with itself.
     /// </remarks>
-    public ExpressionHandle Product(
-        IEnumerable<ExpressionHandle> factors,
+    public ExpressionReceipt Product(
+        IEnumerable<ExpressionReceipt> factors,
         string? name = null,
         UncertaintyCorrelation correlation = UncertaintyCorrelation.Uncorrelated) =>
         AddComputed(ExpressionDraftType.Product, Own(factors), name, correlation);
 
     /// <summary>Adds <paramref name="numerator"/> divided by <paramref name="denominator"/>.</summary>
-    public ExpressionHandle Quotient(ExpressionHandle numerator, ExpressionHandle denominator, string? name = null) =>
+    public ExpressionReceipt Quotient(ExpressionReceipt numerator, ExpressionReceipt denominator, string? name = null) =>
         AddComputed(ExpressionDraftType.Quotient, [Own(numerator), Own(denominator)], name);
 
     /// <summary>Adds the negation of <paramref name="operand"/>.</summary>
-    public ExpressionHandle Negated(ExpressionHandle operand, string? name = null) =>
+    public ExpressionReceipt Negated(ExpressionReceipt operand, string? name = null) =>
         AddComputed(ExpressionDraftType.Negated, [Own(operand)], name);
 
     /// <summary>Adds one divided by <paramref name="operand"/>.</summary>
-    public ExpressionHandle Reciprocal(ExpressionHandle operand, string? name = null) =>
+    public ExpressionReceipt Reciprocal(ExpressionReceipt operand, string? name = null) =>
         AddComputed(ExpressionDraftType.Reciprocal, [Own(operand)], name);
 
     /// <summary>Adds the square root of <paramref name="operand"/>, whose dimensional exponents must be even.</summary>
-    public ExpressionHandle Sqrt(ExpressionHandle operand, string? name = null) =>
+    public ExpressionReceipt Sqrt(ExpressionReceipt operand, string? name = null) =>
         AddComputed(ExpressionDraftType.Sqrt, [Own(operand)], name);
 
     /// <summary>Adds <c>e</c> raised to <paramref name="operand"/>, which must be dimensionless.</summary>
-    public ExpressionHandle Exponential(ExpressionHandle operand, string? name = null) =>
+    public ExpressionReceipt Exponential(ExpressionReceipt operand, string? name = null) =>
         AddComputed(ExpressionDraftType.Exponential, [Own(operand)], name);
 
     /// <summary>Adds the natural log of <paramref name="operand"/>, which must be dimensionless.</summary>
-    public ExpressionHandle NaturalLog(ExpressionHandle operand, string? name = null) =>
+    public ExpressionReceipt NaturalLog(ExpressionReceipt operand, string? name = null) =>
         AddComputed(ExpressionDraftType.NaturalLog, [Own(operand)], name);
 
     /// <summary>Adds <paramref name="operand"/> raised to a whole power.</summary>
@@ -130,7 +130,7 @@ public sealed class ModelBuilder
     /// square has twice the relative uncertainty. A negative exponent is the reciprocal of the positive one.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="exponent"/> is 0 or 1.</exception>
-    public ExpressionHandle Power(ExpressionHandle operand, int exponent, string? name = null)
+    public ExpressionReceipt Power(ExpressionReceipt operand, int exponent, string? name = null)
     {
         Own(operand);
 
@@ -165,8 +165,8 @@ public sealed class ModelBuilder
     /// <param name="description">Optional longer description.</param>
     /// <param name="provenance">Optional record of where the relationship came from.</param>
     public void Equality(
-        ExpressionHandle lhs,
-        ExpressionHandle rhs,
+        ExpressionReceipt lhs,
+        ExpressionReceipt rhs,
         AgreementRule agreement,
         SolvingRole solvingRole,
         string? name = null,
@@ -189,8 +189,8 @@ public sealed class ModelBuilder
     /// <param name="description">Optional longer description.</param>
     /// <param name="provenance">Optional record of where the relationship came from.</param>
     public void SimpleComparison(
-        ExpressionHandle lhs,
-        ExpressionHandle rhs,
+        ExpressionReceipt lhs,
+        ExpressionReceipt rhs,
         ComparisonRule rule,
         string? name = null,
         string? description = null,
@@ -216,9 +216,9 @@ public sealed class ModelBuilder
     /// <see cref="Equality"/> or <see cref="SimpleComparison"/>.
     /// </exception>
     public void Compare(
-        ExpressionHandle lhs,
+        ExpressionReceipt lhs,
         BinaryOperatorType type,
-        ExpressionHandle rhs,
+        ExpressionReceipt rhs,
         string? name = null,
         string? description = null,
         IProvenance? provenance = null)
@@ -257,7 +257,7 @@ public sealed class ModelBuilder
             ? problem with { Message = $"{description}: {problem.Message}" }
             : problem;
 
-    private ExpressionHandle AddQuantity(
+    private ExpressionReceipt AddQuantity(
         ExpressionDraftType type,
         string name,
         Dimensionality dimensionality,
@@ -271,7 +271,7 @@ public sealed class ModelBuilder
         draft.Dimensionality = dimensionality;
         draft.Value = value;
         draft.Provenance = provenance;
-        return Handle(draft, type.ToString());
+        return ReceiptFor(draft, type.ToString());
     }
 
     /// <param name="type">The kind of node.</param>
@@ -279,9 +279,9 @@ public sealed class ModelBuilder
     /// <param name="name">Its name, or null for none.</param>
     /// <param name="correlation">How its operands are correlated.</param>
     /// <param name="written">The call the caller wrote, where it was not the kind and the operands.</param>
-    private ExpressionHandle AddComputed(
+    private ExpressionReceipt AddComputed(
         ExpressionDraftType type,
-        IReadOnlyList<ExpressionHandle> operands,
+        IReadOnlyList<ExpressionReceipt> operands,
         string? name,
         UncertaintyCorrelation correlation = UncertaintyCorrelation.Uncorrelated,
         string? written = null)
@@ -292,13 +292,13 @@ public sealed class ModelBuilder
         draft.Name = name;
         draft.OperandIds.AddRange(operands.Select(operand => operand.Id));
         draft.UncertaintyCorrelation = correlation;
-        return Handle(draft, written ?? $"{type}({string.Join(", ", operands)})");
+        return ReceiptFor(draft, written ?? $"{type}({string.Join(", ", operands)})");
     }
 
     private RelationshipDraft AddRelationship(
         BinaryOperatorType type,
-        ExpressionHandle lhs,
-        ExpressionHandle rhs,
+        ExpressionReceipt lhs,
+        ExpressionReceipt rhs,
         string? name,
         string? description,
         IProvenance? provenance)
@@ -316,24 +316,24 @@ public sealed class ModelBuilder
         return draft;
     }
 
-    /// <summary>The handle, once it is known to be this builder's.</summary>
-    private ExpressionHandle Own(
-        ExpressionHandle handle,
-        [CallerArgumentExpression(nameof(handle))] string? parameter = null)
+    /// <summary>The receipt, once it is known to be this builder's.</summary>
+    private ExpressionReceipt Own(
+        ExpressionReceipt receipt,
+        [CallerArgumentExpression(nameof(receipt))] string? parameter = null)
     {
-        ArgumentNullException.ThrowIfNull(handle, parameter);
+        ArgumentNullException.ThrowIfNull(receipt, parameter);
 
-        return ReferenceEquals(handle.Builder, this)
-            ? handle
-            : throw new ArgumentException($"'{handle}' belongs to another builder.", parameter);
+        return ReferenceEquals(receipt.Builder, this)
+            ? receipt
+            : throw new ArgumentException($"'{receipt}' belongs to another builder.", parameter);
     }
 
-    private List<ExpressionHandle> Own(
-        IEnumerable<ExpressionHandle> handles,
-        [CallerArgumentExpression(nameof(handles))] string? parameter = null)
+    private List<ExpressionReceipt> Own(
+        IEnumerable<ExpressionReceipt> receipts,
+        [CallerArgumentExpression(nameof(receipts))] string? parameter = null)
     {
-        ArgumentNullException.ThrowIfNull(handles, parameter);
-        return [.. handles.Select(handle => Own(handle, parameter))];
+        ArgumentNullException.ThrowIfNull(receipts, parameter);
+        return [.. receipts.Select(receipt => Own(receipt, parameter))];
     }
 
     private static void ThrowIfUndefined<TEnum>(
@@ -347,7 +347,7 @@ public sealed class ModelBuilder
         }
     }
 
-    private ExpressionHandle Handle(ExpressionDraft draft, string text)
+    private ExpressionReceipt ReceiptFor(ExpressionDraft draft, string text)
     {
         _descriptions.Add(draft.Id, Named(text, draft.Name));
 
@@ -355,7 +355,7 @@ public sealed class ModelBuilder
             : text.Length <= LongestOperandShown ? text
             : $"{text[..text.IndexOf('(')]}(…)";
 
-        return new ExpressionHandle(this, draft.Id, label);
+        return new ExpressionReceipt(this, draft.Id, label);
     }
 
     private static string Named(string text, string? name) => string.IsNullOrEmpty(name) ? text : $"{text} '{name}'";

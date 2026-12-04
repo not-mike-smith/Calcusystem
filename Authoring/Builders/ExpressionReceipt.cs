@@ -7,9 +7,9 @@ namespace Calcusystem.Authoring.Builders;
 /// It has no value and no dimensionality, because the expression does not exist until the model is built. Find
 /// the built one by name: <c>system.Find("F")</c>.
 /// </remarks>
-public sealed class ExpressionHandle
+public sealed record ExpressionReceipt
 {
-    internal ExpressionHandle(ModelBuilder builder, string id, string label)
+    internal ExpressionReceipt(ModelBuilder builder, string id, string label)
     {
         Builder = builder;
         Id = id;

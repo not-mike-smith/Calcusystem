@@ -155,7 +155,7 @@ public class ModelBuilderTests
     public void EveryKindOfExpressionHasAMethodNamedForIt()
     {
         var methods = typeof(ModelBuilder).GetMethods(BindingFlags.Public | BindingFlags.Instance)
-            .Where(method => method.ReturnType == typeof(ExpressionHandle))
+            .Where(method => method.ReturnType == typeof(ExpressionReceipt))
             .Select(method => method.Name);
 
         methods.Should().Contain(Enum.GetNames<ExpressionDraftType>());
@@ -409,31 +409,31 @@ public class ModelBuilderTests
 
     // ── Programming mistakes ─────────────────────────────────────────────────
 
-    public static TheoryData<string, Action<ModelBuilder, ExpressionHandle>> UsesOfAHandle => new()
+    public static TheoryData<string, Action<ModelBuilder, ExpressionReceipt>> UsesOfAReceipt => new()
     {
-        { "Sum", (b, h) => b.Sum([h]) },
-        { "Product", (b, h) => b.Product([h]) },
-        { "Quotient, numerator", (b, h) => b.Quotient(h, b.Scalar(1)) },
-        { "Quotient, denominator", (b, h) => b.Quotient(b.Scalar(1), h) },
-        { "Negated", (b, h) => b.Negated(h) },
-        { "Reciprocal", (b, h) => b.Reciprocal(h) },
-        { "Sqrt", (b, h) => b.Sqrt(h) },
-        { "Exponential", (b, h) => b.Exponential(h) },
-        { "NaturalLog", (b, h) => b.NaturalLog(h) },
-        { "Power", (b, h) => b.Power(h, 2) },
-        { "Power, negative", (b, h) => b.Power(h, -2) },
-        { "Equality, left", (b, h) => b.Equality(h, b.Scalar(1), AgreementRule.Mutual, SolvingRole.Equation) },
-        { "Equality, right", (b, h) => b.Equality(b.Scalar(1), h, AgreementRule.Mutual, SolvingRole.Equation) },
-        { "SimpleComparison, left", (b, h) => b.SimpleComparison(h, b.Scalar(1), _ceilingBelowNominal) },
-        { "SimpleComparison, right", (b, h) => b.SimpleComparison(b.Scalar(1), h, _ceilingBelowNominal) },
-        { "Compare, left", (b, h) => b.Compare(h, BinaryOperatorType.DefinitelyLessThan, b.Scalar(1)) },
-        { "Compare, right", (b, h) => b.Compare(b.Scalar(1), BinaryOperatorType.DefinitelyLessThan, h) },
+        { "Sum", (b, r) => b.Sum([r]) },
+        { "Product", (b, r) => b.Product([r]) },
+        { "Quotient, numerator", (b, r) => b.Quotient(r, b.Scalar(1)) },
+        { "Quotient, denominator", (b, r) => b.Quotient(b.Scalar(1), r) },
+        { "Negated", (b, r) => b.Negated(r) },
+        { "Reciprocal", (b, r) => b.Reciprocal(r) },
+        { "Sqrt", (b, r) => b.Sqrt(r) },
+        { "Exponential", (b, r) => b.Exponential(r) },
+        { "NaturalLog", (b, r) => b.NaturalLog(r) },
+        { "Power", (b, r) => b.Power(r, 2) },
+        { "Power, negative", (b, r) => b.Power(r, -2) },
+        { "Equality, left", (b, r) => b.Equality(r, b.Scalar(1), AgreementRule.Mutual, SolvingRole.Equation) },
+        { "Equality, right", (b, r) => b.Equality(b.Scalar(1), r, AgreementRule.Mutual, SolvingRole.Equation) },
+        { "SimpleComparison, left", (b, r) => b.SimpleComparison(r, b.Scalar(1), _ceilingBelowNominal) },
+        { "SimpleComparison, right", (b, r) => b.SimpleComparison(b.Scalar(1), r, _ceilingBelowNominal) },
+        { "Compare, left", (b, r) => b.Compare(r, BinaryOperatorType.DefinitelyLessThan, b.Scalar(1)) },
+        { "Compare, right", (b, r) => b.Compare(b.Scalar(1), BinaryOperatorType.DefinitelyLessThan, r) },
     };
 
     [Theory]
-    [MemberData(nameof(UsesOfAHandle))]
-    public void AHandleFromAnotherBuilderIsRefusedAndNothingIsAdded(
-        string use, Action<ModelBuilder, ExpressionHandle> call)
+    [MemberData(nameof(UsesOfAReceipt))]
+    public void AReceiptFromAnotherBuilderIsRefusedAndNothingIsAdded(
+        string use, Action<ModelBuilder, ExpressionReceipt> call)
     {
         var bldr = NewBuilder();
         var stranger = NewBuilder().Variable("x", Number(1));
@@ -446,12 +446,12 @@ public class ModelBuilderTests
     }
 
     [Theory]
-    [MemberData(nameof(UsesOfAHandle))]
-    public void ANullHandleIsRefused(string use, Action<ModelBuilder, ExpressionHandle> call) =>
+    [MemberData(nameof(UsesOfAReceipt))]
+    public void ANullReceiptIsRefused(string use, Action<ModelBuilder, ExpressionReceipt> call) =>
         FluentActions.Invoking(() => call(NewBuilder(), null!)).Should().Throw<ArgumentException>(use);
 
     [Fact]
-    public void ARefusedHandleIsNamedByTheParameterItWasPassedAs()
+    public void ARefusedReceiptIsNamedByTheParameterItWasPassedAs()
     {
         var bldr = NewBuilder();
         var a = bldr.Variable("a", Meters(1));

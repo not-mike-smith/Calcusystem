@@ -98,7 +98,7 @@ Depends on: the retroactive Authoring spec (see Chores), because every C# model 
 - [x] Names: emoji allowed except joiner sequences; look-alike characters allowed.
 - [x] Provenance optional on all fixed values; scalars are dimensionless; one list for constants and reference values.
 - [x] `Build()` returns `Either`; at most a small helper that turns a failure into an exception.
-- [x] Handles are a new opaque type that knows its builder; constants and reference values live in `system.Givens`.
+- [x] Receipts are a new opaque type that knows its builder; constants and reference values live in `system.Givens`.
 - [x] One namespace across expressions and relationships.
 - [x] Correlation in printed text: brackets with a tag, such as `⟦V·I_total⟧ᶜ`.
 - [x] Printer style: Unicode, with values and their uncertainty beside each named value.
@@ -120,7 +120,7 @@ Depends on: the retroactive Authoring spec (see Chores), because every C# model 
 **Model builder:**
 
 - [x] `SystemDraft.Build` builds every node through snapshots.
-- [x] A typed model builder over `SystemDraft`, with handles; one shape for every kind, an optional name, and no id.
+- [x] A typed model builder over `SystemDraft`, with receipts; one shape for every kind, an optional name, and no id.
 - [x] The power helper: `Power(x, n)` builds its own correlated product, with a reciprocal for negative `n`.
 - [ ] **Factory-construct the binary operators** — mirror the provenance pattern for `IBinaryOperator`'s concrete types: keep the classes public but make their construction flow through a single factory (public types, internal ctors). Improves discoverability of the operator taxonomy and keeps the deserializer's operator switch aligned with one place. Surfaced during the provenance work. *Whether constructors become internal is now Spec A Q1.*
 
