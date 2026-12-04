@@ -102,21 +102,15 @@ public class Variable : ExpressionBase, IDirectExpression, ISnapshotting<Variabl
         Provenance?.GetSnapshot());
 
     /// <summary><inheritdoc/></summary>
-    /// <remarks>
-    /// An unset variable keeps its declared dimensionality; a bound one takes its dimensionality from the
-    /// measurand, which the constructor requires to agree with it anyway.
-    /// </remarks>
-    public static Variable FromSnapshot(VariableSnapshot snapshot)
-    {
-        var variable = snapshot.Value is { } value
-            ? new Variable(snapshot.Name, Measurand.FromSnapshot(value), snapshot.Id)
-            : new Variable(snapshot.Name, Dimensionality.FromSnapshot(snapshot.Dimensionality), snapshot.Id);
-
-        if (snapshot.Provenance is { } provenance)
+    /// <exception cref="Exceptions.InvalidNameException">The snapshot's name is missing or not a valid name.</exception>
+    /// <exception cref="IncompatibleDimensionsException">
+    /// The snapshot's value has a dimensionality other than the one it declares.
+    /// </exception>
+    public static Variable FromSnapshot(VariableSnapshot snapshot) =>
+        new(snapshot.Name, Dimensionality.FromSnapshot(snapshot.Dimensionality), snapshot.Id)
         {
-            variable.Provenance = ProvenanceFactory.FromSnapshot(provenance);
-        }
-
-        return variable;
-    }
+            // Through the setter, which refuses a value that disagrees with the declared dimensionality.
+            Value = snapshot.Value is { } value ? Measurand.FromSnapshot(value) : null,
+            Provenance = snapshot.Provenance is { } provenance ? ProvenanceFactory.FromSnapshot(provenance) : null,
+        };
 }

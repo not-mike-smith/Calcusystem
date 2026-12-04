@@ -234,7 +234,9 @@ public sealed class SystemDraft
 
         if (found.Count > 0) return Stopped(found);
 
-        var system = new ExpressionSystem(Id) { Name = Name, Description = Description };
+        // Rebuilt empty and then added to, so a relationship the system refuses is reported on that relationship.
+        var system = ExpressionSystem.FromSnapshot(
+            new ExpressionSystemSnapshot(Id, Name, Description, [], [], [], [], []), built);
 
         // Not guarded: an expression can be refused here only for a name another node has, and every such name
         // was reported above, so this line is not reached with one. A throw would be a defect in this class.
@@ -625,6 +627,15 @@ public sealed class SystemDraft
             nameof(draft), draft.Type, "Unknown kind of expression draft."),
     };
 
+    private static Variable BuildVariable(ExpressionDraft draft) =>
+        Variable.FromSnapshot(
+            new VariableSnapshot(
+                draft.Id,
+                draft.Name!,
+                draft.Dimensionality!.Value.GetSnapshot(),
+                draft.Value?.GetSnapshot(),
+                draft.Provenance?.GetSnapshot()));
+
     // A scalar reads neither a name nor a provenance, so neither is passed on.
     private static IExpression Fixed(ExpressionDraft draft, FixedExpressionType kind) =>
         ExpressionFactory.FromSnapshot(
@@ -642,21 +653,6 @@ public sealed class SystemDraft
         ExpressionFactory.FromSnapshot(
             new UnaryExpressionSnapshot(type, draft.Id, draft.OperandIds[0]!, Stated(draft.Name)),
             resolve);
-
-    // Built directly rather than through a snapshot: a variable's snapshot carries its value and provenance as
-    // snapshots of their own, and the draft already holds both as the objects themselves.
-    private static Variable BuildVariable(ExpressionDraft draft)
-    {
-        var variable = new Variable(draft.Name!, draft.Dimensionality!.Value, draft.Id)
-        {
-            Provenance = draft.Provenance,
-        };
-
-        // Assigning rather than using the measurand constructor, so a value disagreeing with the declared
-        // dimensionality is refused instead of silently redefining it.
-        variable.Value = draft.Value;
-        return variable;
-    }
 
     private List<IBinaryOperator> BuildRelationships(
         HashSet<string> expressionIds,

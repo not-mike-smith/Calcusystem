@@ -48,7 +48,7 @@ ProvenanceFactory.FromSnapshot(provenanceSnapshot);
   have an id list, so a scalar nothing refers to still survives.
 - **Reconstruction refuses rather than guesses.** An equality with no agreement rule, or a
   simple comparison with no rule, throws — a guessed reading is the ambiguity that storing them
-  removed.
+  removed. So does a variable whose value has a dimensionality other than the one it declares.
 - **`BinaryOperatorSnapshot` stores `SolvingRole`, not a derived boolean.** Flattening
   `Equation` and `Coherence` into one `true` loses a distinction that cannot be recovered on
   load.
