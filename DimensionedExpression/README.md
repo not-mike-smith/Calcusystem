@@ -382,9 +382,9 @@ public static ProductExpression FromSnapshot(NaryExpressionSnapshot snapshot, IN
     };
 ```
 
-The axis is *does rebuilding need outside help*, not where a node sits in the tree — `Variable` is a genuine leaf, but that is incidental.
+The axis is *does rebuilding need outside help*, not where a node sits in the tree — `Variable` is a genuine leaf, but that is incidental. A variable's snapshot holds its declared dimensionality and its value separately, and `Variable.FromSnapshot` throws `IncompatibleDimensionsException` where the two disagree.
 
-`INodeResolver.Resolve<TNode>(id)` is a per-reference query rather than one typed delegate because a node's neighbors need not share a type: `ExpressionSystem` refers to expressions in two of its lists and to operators in the other two. **Supplying the resolver, and rebuilding in an order that makes each referenced node available before it is asked for, is the caller's job** — that ordering is a persistence strategy, not domain knowledge. A resolver throws when an id cannot be resolved; a node is never asked to decide what a dangling reference means.
+`INodeResolver.Resolve<TNode>(id)` is a per-reference query rather than one typed delegate because a node's neighbors need not share a type: `ExpressionSystem` refers to expressions in most of its lists and to operators in the last. **Supplying the resolver, and rebuilding in an order that makes each referenced node available before it is asked for, is the caller's job** — that ordering is a persistence strategy, not domain knowledge. A resolver throws when an id cannot be resolved; a node is never asked to decide what a dangling reference means.
 
 ### Reconstruction gateways
 
