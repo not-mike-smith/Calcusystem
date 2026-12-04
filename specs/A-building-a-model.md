@@ -119,8 +119,9 @@ formula text (H) ──────┘
 
 1. **One door.** The builder, the editor and (later) formula text all produce drafts. `SystemDraft.Build` is the only code that turns a model into domain nodes. This reverses Spec H's earlier "two front doors" decision.
 2. **Mistakes are problems, not exceptions.** A modelling mistake (dimensions that do not agree, a missing value, a duplicate name) becomes a `DraftProblem` from `Build()`, which returns `Either<ExpressionSystem>`. The builder throws only for a programming mistake, such as a null argument or a handle from a different builder.
-   - A caller who wants an exception throws it. If it is easy, `Either` gains a small helper, such as `ValueOrThrow()`, that builds the exception from the failure, listing every draft problem.
-3. **Handles.** Each builder method returns a handle: a receipt for the draft node it made. A handle is what later methods take as an operand. It is not an `IExpression`, so nothing can calculate with it until `Build()`.
+   - A caller who wants an exception calls `ValueOrThrow()` on the result. It builds the exception from the failure, listing every draft problem. It lives in `Authoring`, because `Core` does not know what a draft problem is (decision S4-5).
+   - **A problem says which node it is about without its id.** The builder starts each message with the node's kind, its operands and its name, such as `Sum(L, m) 'total'` (decision S4-1).
+3. **Handles.** Each builder method that makes an expression returns a handle: a receipt for the draft node it made. A handle is what later methods take as an operand. It is not an `IExpression`, so nothing can calculate with it until `Build()`.
 
    ```csharp
    var bldr = ModelBuilder.Create("Newton's second law");
@@ -132,7 +133,7 @@ formula text (H) ──────┘
 
    **A handle is a new, opaque type.** It exposes nothing that could break the draft, it knows which builder made it, and the builder refuses a handle from another builder. Knowing its builder is also what a fluent layer or C# operators need (section 5).
 4. **Domain constructors are internal** (section 5), once nothing outside the domain calls them (slice 7). `SystemDraft.Build` builds each node by making its snapshot and calling the public `FromSnapshot`, which already takes ids. No other public entry point takes an id.
-5. **One shape.** Every method takes its operands first, then an optional name. No method takes an id.
+5. **One shape.** Every method takes its operands first, then an optional name. No method takes an id. Relationships have three methods (decision S4-3): `Equality`, `SimpleComparison`, and `Compare`, which takes the operator's kind between its two sides.
 6. **Required arguments are required.** A relationship's agreement rule, comparison rule and solving role are parameters with no default. A default can be added later; a new requirement would break existing code.
 7. `Product` and `Sum` take an optional correlation setting, because cases like `V·I_total` still need one until E1.
 8. **The power helper,** `Power(x, n)`:
@@ -304,8 +305,8 @@ Each slice can merge on its own. The retroactive Authoring spec comes first (sec
 4. **The model builder,** including handles and the power helper.
 5. **The printer,** including correlation marks.
 6. **The Example rewrite** and README updates. The Analysis and Serialization tests move to the builder too (decision S3-2).
-7. **Constructors.** Every domain constructor becomes internal and takes one shape (decisions S3-3 to S3-5).
-8. **Spike:** a fluent layer over the builder, tried on one or two rewritten Examples.
+7. **Constructors.** Every domain constructor becomes internal and takes one shape (decisions S3-3 to S3-5). Fixes the Known Bugs F11 and F12, which are about which ids are accepted (decision S4-7).
+8. **Spike:** a fluent layer over the builder, tried on one or two rewritten Examples. It covers relationships too, for example `bldr.WithConstraint(name).On(lhs).DefinitelyLessThan(rhs)` (decision S4-3).
 
 ---
 
@@ -371,6 +372,13 @@ Each slice can merge on its own. The retroactive Authoring spec comes first (sec
 | S3-4 | Constructor shape | One shape for every kind. Uniformity is the requirement. Named `required … { get; init; }` properties are preferred to positional arguments; slice 7 settles it, and must keep each rule checked once, where the operand arrives. A rule over two operands, such as a relationship's sides agreeing, has no one place to be checked when each is its own property. |
 | S3-5 | `CyclicGraphTests` | Moves to `DimensionedExpression.Test` in slice 7, because it subclasses `ExpressionBase`. Its tests that call `Calculate` ask `InDependencyOrder` there instead, which is where the cycle is refused. |
 | S3-6 | A variable's snapshot whose value has another dimensionality | `Variable.FromSnapshot` refuses it, so a draft still reports it as `DomainRule` (AU-30). No stored document is affected: a system document has one dimensionality for both. |
+| S4-1 | How a problem points at a node the author knows only by a handle | The builder adds a description of the node to the message: its kind, its operands, and its name if it has one. `DraftProblem` does not change. The printer (slice 5) does not replace this, because it prints built nodes and these failed to build. Decided 2026-12-03, as are S4-2 to S4-7. |
+| S4-2 | Correlation on a quotient | Not offered by the builder, though the domain has it. E1 moves correlation from the node to the pair, so it would be removed again. The Serialization test of a correlated quotient builds it through a draft, not the builder, in slice 6. |
+| S4-3 | Relationship methods | `Equality`, `SimpleComparison` and `Compare`. `Compare` takes a `BinaryOperatorType` and throws for the two kinds that need more than that. All take an optional name, description and provenance, and return nothing, because nothing takes a relationship as an operand. A fluent form is wanted, and is tried in slice 8. |
+| S4-4 | A constant's value in the builder | A `Quantity`, which has no uncertainty, so a constant with uncertainty cannot be written. A reference value takes a `Measurand`. |
+| S4-5 | `ValueOrThrow()` | An extension on `Either<ExpressionSystem>` in `Authoring`. |
+| S4-6 | The builder's draft | Not exposed. It would show ids and let a caller change the draft behind the builder. Spec B may add a way to save it. |
+| S4-7 | F11 and F12 | Both are fixed in slice 7. |
 | — | Reading text | Out of A. Moved to Spec H, after C1 and D. |
 | — | Printed text | Human-readable, and not required to parse. |
 

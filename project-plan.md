@@ -131,7 +131,7 @@ Depends on: the retroactive Authoring spec (see Chores), because every C# model 
 **Adoption:**
 
 - [ ] Rewrite the Examples with the model builder.
-- [ ] Spike: a fluent layer over the builder, tried on one or two rewritten Examples. Keep, change or drop it based on how it reads.
+- [ ] Spike: a fluent layer over the builder, tried on one or two rewritten Examples, for formulas and for relationships. Keep, change or drop it based on how it reads.
 - [ ] Each Example prints its model.
 - [ ] Assembly and folder READMEs, and their `ReadmeSnippets`, show the builder.
 - [ ] The Analysis and Serialization tests build their models with the builder.
@@ -411,8 +411,8 @@ Depends on: A. **Not before C1 and D**, so the editor's UX and the solver's need
 - [ ] **Reading a draft document throws, and stops at the first refusal** — breaks [DD-30 to DD-38](specs/retroactive/draft-document.md#9-findings) (DF2). Return an `Either` carrying every refusal with its kind and location.
 - [ ] **A draft document refuses two nodes with one id in one list** — breaks [DD-31](specs/retroactive/draft-document.md#9-findings) (DF1). Hold both and let the draft report `DuplicateId`. Do with Authoring F1.
 - [ ] **A draft document accepts what it should refuse** — breaks [DD-35 to DD-38](specs/retroactive/draft-document.md#9-findings): unknown properties (DF5), an uncertainty with no value (DF4), a partial comparison rule (DF7), a provenance missing a required field (DF3).
-- [ ] **A draft with a blank id of its own makes `Build` throw** — breaks [AU-14](specs/retroactive/authoring.md#7-findings) (F11). Only a document or a C# caller that supplies an id can reach it.
-- [ ] **A node with the id `CREATE_NEW` silently loses what refers to it** — breaks [AU-3 and AU-19](specs/retroactive/authoring.md#7-findings) (F12). Reached the same way. Consider fixing it in Spec A slice 7, which changes how constructors take an id.
+- [ ] **A draft with a blank id of its own makes `Build` throw** — breaks [AU-14](specs/retroactive/authoring.md#7-findings) (F11). Only a document or a C# caller that supplies an id can reach it. To be fixed in Spec A slice 7.
+- [ ] **A node with the id `CREATE_NEW` silently loses what refers to it** — breaks [AU-3 and AU-19](specs/retroactive/authoring.md#7-findings) (F12). Reached the same way. To be fixed in Spec A slice 7, which changes how constructors take an id.
 - [x] **A node above a cycle is reported as circular** — breaks [AU-31 and AU-35](specs/retroactive/authoring.md#7-findings) (F4). Report only the nodes in the cycle.
 
 ---
