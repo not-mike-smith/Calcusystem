@@ -66,7 +66,7 @@ What comes back is an `ExpressionSystem` like any other, so `Calcusystem.Analysi
 
 **Ids exist before validity.** A node gets its id the moment it is created, before it is typed, let alone correct. A front-end has something to reference immediately.
 
-**That id carries through the build.** The built `Variable` has the id its draft had, so references held outside the draft survive. This is why `Build` emits snapshots and feeds them to `ExpressionFactory` — the snapshot path already preserves ids, because that is what deserialization needs.
+**That id carries through the build.** The built `Variable` has the id its draft had, so references held outside the draft survive. This is why `Build` makes every node, and the system itself, from a snapshot — the snapshot path already preserves ids, because that is what deserialization needs.
 
 **Everything is referenced by id, not by object.** `Analysis`'s `overrides` is keyed by `Variable` *instance* on purpose, so a caller must have the variable in hand. A browser only ever has strings, so this assembly is where id-to-node resolution belongs.
 

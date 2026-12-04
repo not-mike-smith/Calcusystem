@@ -131,7 +131,7 @@ formula text (H) ──────┘
    ```
 
    **A handle is a new, opaque type.** It exposes nothing that could break the draft, it knows which builder made it, and the builder refuses a handle from another builder. Knowing its builder is also what a fluent layer or C# operators need (section 5).
-4. **Domain constructors are internal** (section 5). `SystemDraft.Build` builds each node by making its snapshot and calling the public `FromSnapshot`, which already takes ids. No other public entry point takes an id.
+4. **Domain constructors are internal** (section 5), once nothing outside the domain calls them (slice 7). `SystemDraft.Build` builds each node by making its snapshot and calling the public `FromSnapshot`, which already takes ids. No other public entry point takes an id.
 5. **One shape.** Every method takes its operands first, then an optional name. No method takes an id.
 6. **Required arguments are required.** A relationship's agreement rule, comparison rule and solving role are parameters with no default. A default can be added later; a new requirement would break existing code.
 7. `Product` and `Sum` take an optional correlation setting, because cases like `V·I_total` still need one until E1.
@@ -300,11 +300,12 @@ Each slice can merge on its own. The retroactive Authoring spec comes first (sec
 
 1. **Names.** `Variable.Symbol` becomes `Name` in the domain, snapshots, drafts, the wire, the API reports, the Examples' presentation and the editor. Computed nodes gain a name. Validity rules, uniqueness (`DuplicateName`, an atomic `Add`), and lookup by name. **Done** (decisions S1-1 to S1-7).
 2. **Fixed values.** The leaf interfaces; constant, reference value and scalar nodes; the `Givens` list; and snapshot, draft, wire and vocabulary forms. **Done** (decisions S2-1 to S2-11).
-3. **Build through snapshots.** `SystemDraft.Build` builds every node through `FromSnapshot`; domain constructors become internal.
+3. **Build through snapshots.** `SystemDraft.Build` builds every node, and the system itself, through `FromSnapshot`. `Variable.FromSnapshot` refuses a value whose dimensionality is not the declared one. **Done** (decisions S3-1 to S3-6).
 4. **The model builder,** including handles and the power helper.
 5. **The printer,** including correlation marks.
-6. **The Example rewrite** and README updates.
-7. **Spike:** a fluent layer over the builder, tried on one or two rewritten Examples.
+6. **The Example rewrite** and README updates. The Analysis and Serialization tests move to the builder too (decision S3-2).
+7. **Constructors.** Every domain constructor becomes internal and takes one shape (decisions S3-3 to S3-5).
+8. **Spike:** a fluent layer over the builder, tried on one or two rewritten Examples.
 
 ---
 
@@ -348,13 +349,13 @@ Each slice can merge on its own. The retroactive Authoring spec comes first (sec
 | S1-2 | A missing or invalid name in a draft | New draft problem kinds, not a relayed `DomainRule`. The draft asks the domain's own name rule, so the rule is stated once. |
 | S1-3 | What `Find` returns | `system.Find(name)` returns an expression. A relationship is found with a separate lookup. Names still share one namespace. |
 | S1-4 | Normalization | A built node stores its name NFC-normalized, and so does a draft. |
-| S1-5 | Constructor shape in slice 1 | Slice 1 adds a name the smallest way each constructor allows. One uniform way to supply an id and a name waits for slice 3, where the constructors become internal. |
+| S1-5 | Constructor shape in slice 1 | Slice 1 adds a name the smallest way each constructor allows. One uniform way to supply an id and a name waits for slice 7, where the constructors become internal. |
 | S1-6 | A reused id in `ExpressionSystem.Add` | Left as it is in slice 1 (section 8). The name check does not copy its silence. |
 | S1-7 | Naming a computed node in the editor | The editor offers a name on each formula, prefilled with the first unused `eq-N`. Clearing it leaves the node unnamed. The default lives in the editor, not in the draft or the domain. |
 | S1-8 | Invisible characters outside Cf and Cc | Also invalid: any space but U+0020, line and paragraph separators, and a fixed, best-effort list of characters that render as nothing. Decided 2026-11-12, after slice 1's review. |
 | S1-9 | A system document with a bad name | Refused on load, with no empty-means-none mapping. A built system with a malformed name should not be read. |
 | S2-1 | Where scalars live in a system | In a list of their own that is not public, with its own id list in the system's snapshot. `GetAllExpressions` includes them; `Variables` and `Givens` do not. |
-| S2-2 | Constructors of the fixed-value nodes | Internal from the start, with a public `FromSnapshot`. Slice 3 does the same to every other node. |
+| S2-2 | Constructors of the fixed-value nodes | Internal from the start, with a public `FromSnapshot`. Slice 7 does the same to every other node. |
 | S2-3 | What a draft reports for a fixed value | New draft problem kinds. A missing value is a shape the draft checks. Which values a kind accepts (a constant has no uncertainty, a reference value has some, a scalar is exact and dimensionless) is the domain's rule, asked of the domain and stated once, as S1-2 does for names. |
 | S2-4 | A scalar draft with a name | The name is ignored, as any field that does not apply to a node's kind is. |
 | S2-5 | Fixed values in the editor | The editor does not offer the fixed kinds in its formula menu. Editing them is C1's. Which kinds are leaves is served in the vocabulary, and a fixed value a draft already holds is shown read-only. |
@@ -364,6 +365,12 @@ Each slice can merge on its own. The retroactive Authoring spec comes first (sec
 | S2-9 | A given's dimensionality in a draft | A constant and a reference value draft must declare a dimensionality, as a variable must, and the value must have it. A scalar draft declares none. Without this a value written with no dimensionality would build as a dimensionless constant silently. Decided during implementation. |
 | S2-10 | What "no uncertainty" means | The uncertainty is zero whatever the value. A relative uncertainty on a value of zero is still an uncertainty, so zero ± 5 % is a reference value. Decided during implementation. |
 | S2-11 | A scalar's value on the wire | A scalar draft's value never takes the node's declared dimensionality, which a scalar ignores. It is dimensionless unless the document's `ValueDimensionality` says otherwise. Decided during implementation. |
+| S3-1 | When constructors become internal | After the Examples are rewritten, in a slice of their own (7), not in slice 3. Nothing outside the domain then needs temporary access. Decided 2026-12-03, as are S3-2 to S3-6. |
+| S3-2 | How tests build nodes | The Analysis and Serialization tests move to the builder in slice 6; `Analysis.Test` may reference `Authoring` for it. `DimensionedExpression.Test` keeps the constructors through `InternalsVisibleTo`, because it tests what they refuse. |
+| S3-3 | Which constructors become internal | Those of every expression and relationship operator, of their base classes, and of `ExpressionSystem`. The types stay public, and so does `ExpressionSystem.Create`, which takes no id. |
+| S3-4 | Constructor shape | One shape for every kind. Uniformity is the requirement. Named `required … { get; init; }` properties are preferred to positional arguments; slice 7 settles it, and must keep each rule checked once, where the operand arrives. A rule over two operands, such as a relationship's sides agreeing, has no one place to be checked when each is its own property. |
+| S3-5 | `CyclicGraphTests` | Moves to `DimensionedExpression.Test` in slice 7, because it subclasses `ExpressionBase`. Its tests that call `Calculate` ask `InDependencyOrder` there instead, which is where the cycle is refused. |
+| S3-6 | A variable's snapshot whose value has another dimensionality | `Variable.FromSnapshot` refuses it, so a draft still reports it as `DomainRule` (AU-30). No stored document is affected: a system document has one dimensionality for both. |
 | — | Reading text | Out of A. Moved to Spec H, after C1 and D. |
 | — | Printed text | Human-readable, and not required to parse. |
 

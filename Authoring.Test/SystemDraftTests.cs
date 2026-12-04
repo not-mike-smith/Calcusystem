@@ -4,6 +4,7 @@ using Calcusystem.Core.Either;
 using Calcusystem.Core.Enums;
 using Calcusystem.DimensionedExpression.Enums;
 using Calcusystem.DimensionedExpression.Expressions;
+using Calcusystem.DimensionedExpression.Provenance;
 using Calcusystem.DimensionedExpression.Systems;
 using Calcusystem.Measurement.Primitives;
 using Calcusystem.Measurement.Uncertainties;
@@ -58,6 +59,44 @@ public class SystemDraftTests
         system.Variables.Single().Id.Should().Be(m.Id);
         system.DerivedExpressions.Single().Id.Should().Be(negated.Id);
         system.Id.Should().Be(draft.Id);
+    }
+
+    /* AU-20. An absolute bar on a value of zero is the case a relative one cannot express, so it shows the
+       uncertainty arrives as it was stated. */
+    [Fact]
+    public void ABuiltVariableHasTheDraftsValueUncertaintyAndProvenance()
+    {
+        var draft = SystemDraft.Create("variable", "");
+        var m = draft.AddVariable("m", Dimensionality.Mass);
+        m.Value = new Quantity(0, Dimensionality.Mass)
+            .Measurand(SymmetricUncertainty.FromAbsolute(new Quantity(0.5, Dimensionality.Mass)));
+        m.Provenance = ProvenanceFactory.Measured("SN-1", new DateOnly(2026, 3, 14));
+
+        var built = draft.Build().Should().BeOfType<Succeeded<ExpressionSystem>>().Which.Value.Variables.Single();
+
+        built.Dimensionality.Should().Be(Dimensionality.Mass);
+        built.Value!.GetSnapshot().Should().Be(m.Value.GetSnapshot());
+        built.Provenance!.GetSnapshot().Should().Be(m.Provenance.GetSnapshot());
+    }
+
+    /* AU-17 and AU-18. */
+    [Fact]
+    public void EachBuildMakesANewSystemWithTheDraftsIdNameAndDescription()
+    {
+        var draft = SystemDraft.Create("a model", "what it is for", "sys-1");
+        var m = draft.AddVariable("m", Dimensionality.Mass);
+
+        var first = draft.Build().Should().BeOfType<Succeeded<ExpressionSystem>>().Which.Value;
+        var second = draft.Build().Should().BeOfType<Succeeded<ExpressionSystem>>().Which.Value;
+
+        first.Id.Should().Be("sys-1");
+        first.Name.Should().Be("a model");
+        first.Description.Should().Be("what it is for");
+
+        first.Variables.Single().Value = Kilograms(2);
+        second.Should().NotBeSameAs(first);
+        second.Variables.Single().Value.Should().BeNull();
+        m.Value.Should().BeNull();
     }
 
     [Fact]
