@@ -33,6 +33,10 @@ So the flexibility goes in a separate model rather than into the domain types. *
 
 ## Using it
 
+**To write a model in C#, use [`ModelBuilder`](Builders/README.md).** It takes names and operands, never ids, and builds through a draft, so it reports mistakes the same way.
+
+**To edit a model, as a front-end does, use a `SystemDraft`:**
+
 ```csharp
 using Calcusystem.Authoring.Drafts;
 using Calcusystem.Authoring.Enums;
@@ -88,6 +92,8 @@ The domain cannot be asked about a node until the node can be constructed at all
 
 **Names are the one rule reported under this layer's own kinds and still not restated.** A missing, invalid or duplicate name is `NameMissing`, `NameInvalid` or `DuplicateName`, so an editor can branch on it. What makes a name valid is asked of the domain's `NodeName.Problem`, and the message is its answer.
 
+**A relationship's sides are asked about before there is a system to add it to.** `RelationshipRule.Problem` is the domain's answer, so a mismatch is reported beside every other problem, and `ExpressionSystem.Add` refuses by the same rule.
+
 **Fixed values follow names.** A constant, a reference value or a scalar with no value is `ValueMissing`, a shape checked here. Which value each kind accepts is asked of the domain's `FixedValueRule.Problem` and reported as `FixedValueInvalid` with its message, so the rule that a constant has no uncertainty is written once. A constant and a reference value must also declare a dimensionality, as a variable must, and a value that disagrees with it is `FixedValueInvalid` too: on the wire a value with no dimensionality reads as dimensionless, and building that silently would be the guess a draft refuses to make.
 
 This leans on every expression type settling its dimensional rules **at construction**, which is the assembly-wide rule in `DimensionedExpression` — validation happens once, where the operand arrives. A type that deferred one to a later read would pass the second pass here and refuse afterwards, with no node named. `SqrtExpression` was the one exception when this assembly was written, and was fixed rather than worked around.
@@ -111,7 +117,7 @@ So the two cannot disagree about whether a draft is valid. Had `Validate` been w
 
 ## Scope boundaries
 
-**What belongs here:** holding a system under construction, reporting what stands between it and a built one, and building it.
+**What belongs here:** holding a system under construction, writing one in C#, reporting what stands between it and a built one, and building it.
 
 **What does NOT belong here:**
 

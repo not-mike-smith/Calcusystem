@@ -1,5 +1,6 @@
 using Calcusystem.Core.Identity;
 using Calcusystem.Core.Interfaces;
+using Calcusystem.DimensionedExpression.BinaryOperators;
 using Calcusystem.DimensionedExpression.Enums;
 using Calcusystem.DimensionedExpression.Expressions;
 using Calcusystem.DimensionedExpression.Exceptions;
@@ -100,13 +101,10 @@ public class ExpressionSystem : IdBase, ISnapshottingNode<ExpressionSystem, Expr
     /// </exception>
     public void Add(IBinaryOperator relationship)
     {
-        // Dimensionality is known for every expression, bound or not, so this needs no values and holds for a
-        // relationship over unknowns.
-        if (relationship.Lhs.Dimensionality != relationship.Rhs.Dimensionality)
+        // A draft asks the same rule before it adds anything, so a rule about the two sides belongs there, not here.
+        if (RelationshipRule.Problem(relationship.Lhs, relationship.Rhs) is { } problem)
         {
-            throw new IncompatibleDimensionsException(
-                $"Relationship '{relationship.Id}' compares {relationship.Lhs.Dimensionality} with " +
-                $"{relationship.Rhs.Dimensionality}.");
+            throw new IncompatibleDimensionsException($"Relationship '{relationship.Id}' is refused. {problem}");
         }
 
         Absorb(NotYetHeld([relationship.Lhs, relationship.Rhs]), relationship);

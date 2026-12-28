@@ -193,7 +193,7 @@ public sealed class SystemDraft
         Build().Match(_ => [], failure => Problems(failure));
 
     /// <summary>The problems a build failure carries, or none if it failed some other way.</summary>
-    private static IReadOnlyList<DraftProblem> Problems(Failure failure) =>
+    internal static IReadOnlyList<DraftProblem> Problems(Failure failure) =>
         failure is Failure<IReadOnlyList<DraftProblem>> detailed ? detailed.Detail : [];
 
     /// <summary>Builds the draft into an <see cref="ExpressionSystem"/>, or reports why it cannot be.</summary>
@@ -234,16 +234,15 @@ public sealed class SystemDraft
 
         if (found.Count > 0) return Stopped(found);
 
-        // Rebuilt empty and then added to, so a relationship the system refuses is reported on that relationship.
         var system = ExpressionSystem.FromSnapshot(
             new ExpressionSystemSnapshot(Id, Name, Description, [], [], [], [], []), built);
 
-        // Not guarded: an expression can be refused here only for a name another node has, and every such name
-        // was reported above, so this line is not reached with one. A throw would be a defect in this class.
+        // Not guarded: `Add` refuses a name another node has, and a relationship whose sides cannot be related, and
+        // both were reported above. A throw would be a defect in this class.
         foreach (var expression in built.Expressions) system.Add(expression);
-        foreach (var op in operators) TryAdd(system, op, found);
+        foreach (var op in operators) system.Add(op);
 
-        return found.Count > 0 ? Stopped(found) : system;
+        return system;
     }
 
     /// <summary>
@@ -259,20 +258,6 @@ public sealed class SystemDraft
                 ? "One problem stops this draft from building."
                 : $"{problems.Count} problems stop this draft from building.",
             problems);
-
-    // `Add` is the last place a dimensional mismatch can surface, because it compares the two sides of a
-    // relationship rather than anything within one expression.
-    private static void TryAdd(ExpressionSystem system, IBinaryOperator op, List<DraftProblem> found)
-    {
-        try
-        {
-            system.Add(op);
-        }
-        catch (Exception e)
-        {
-            found.Add(new DraftProblem(DraftProblemKind.DomainRule, op.Id, e.Message));
-        }
-    }
 
     /// <summary>Reports each node whose name another node also has.</summary>
     /// <remarks>
@@ -724,7 +709,7 @@ public sealed class SystemDraft
 
             try
             {
-                operators.Add(BinaryOperatorFactory.FromSnapshot(
+                var op = BinaryOperatorFactory.FromSnapshot(
                     new BinaryOperatorSnapshot(
                         type,
                         draft.Id,
@@ -736,7 +721,15 @@ public sealed class SystemDraft
                         Stated(draft.Name),
                         draft.Description,
                         draft.Provenance?.GetSnapshot()),
-                    built));
+                    built);
+
+                if (RelationshipRule.Problem(op.Lhs, op.Rhs) is { } why)
+                {
+                    found.Add(new DraftProblem(DraftProblemKind.DomainRule, draft.Id, why));
+                    continue;
+                }
+
+                operators.Add(op);
             }
             catch (Exception e)
             {

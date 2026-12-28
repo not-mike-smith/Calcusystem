@@ -54,7 +54,7 @@ A dashed arrow means *design together*, not *finish first*. Decide how propagati
 
 | Feature set | Status | Spec |
 | --- | --- | --- |
-| A — Building a model in C# code | In progress: slices 1 (names), 2 (fixed values) and 3 (build through snapshots) done | [Draft](specs/A-building-a-model.md) |
+| A — Building a model in C# code | In progress: slices 1 (names), 2 (fixed values), 3 (build through snapshots) and 4 (the model builder) done | [Draft](specs/A-building-a-model.md) |
 | B — Saving and loading | Not started | [Draft](specs/B-saving-and-loading.md) |
 | C — The editor | C1 not started; an editor exists (see M4.5) | Not written; UX still settling |
 | D — The solver | Coarse decomposition done | Not written |
@@ -98,7 +98,7 @@ Depends on: the retroactive Authoring spec (see Chores), because every C# model 
 - [x] Names: emoji allowed except joiner sequences; look-alike characters allowed.
 - [x] Provenance optional on all fixed values; scalars are dimensionless; one list for constants and reference values.
 - [x] `Build()` returns `Either`; at most a small helper that turns a failure into an exception.
-- [x] Handles are a new opaque type that knows its builder; constants and reference values live in `system.Givens`.
+- [x] Receipts are a new opaque type that knows its builder; constants and reference values live in `system.Givens`.
 - [x] One namespace across expressions and relationships.
 - [x] Correlation in printed text: brackets with a tag, such as `⟦V·I_total⟧ᶜ`.
 - [x] Printer style: Unicode, with values and their uncertainty beside each named value.
@@ -120,8 +120,8 @@ Depends on: the retroactive Authoring spec (see Chores), because every C# model 
 **Model builder:**
 
 - [x] `SystemDraft.Build` builds every node through snapshots.
-- [ ] A typed model builder over `SystemDraft`, with handles; one shape for every kind, an optional name, and no id.
-- [ ] The power helper: `Power(x, n)` builds its own correlated product, with a reciprocal for negative `n`.
+- [x] A typed model builder over `SystemDraft`, with receipts; one shape for every kind, an optional name, and no id.
+- [x] The power helper: `Power(x, n)` builds its own correlated product, with a reciprocal for negative `n`.
 - [ ] **Factory-construct the binary operators** — mirror the provenance pattern for `IBinaryOperator`'s concrete types: keep the classes public but make their construction flow through a single factory (public types, internal ctors). Improves discoverability of the operator taxonomy and keeps the deserializer's operator switch aligned with one place. Surfaced during the provenance work. *Whether constructors become internal is now Spec A Q1.*
 
 **Printer:**
@@ -131,7 +131,7 @@ Depends on: the retroactive Authoring spec (see Chores), because every C# model 
 **Adoption:**
 
 - [ ] Rewrite the Examples with the model builder.
-- [ ] Spike: a fluent layer over the builder, tried on one or two rewritten Examples. Keep, change or drop it based on how it reads.
+- [ ] Spike: a fluent layer over the builder, tried on one or two rewritten Examples, for formulas and for relationships. Keep, change or drop it based on how it reads.
 - [ ] Each Example prints its model.
 - [ ] Assembly and folder READMEs, and their `ReadmeSnippets`, show the builder.
 - [ ] The Analysis and Serialization tests build their models with the builder.
@@ -411,8 +411,8 @@ Depends on: A. **Not before C1 and D**, so the editor's UX and the solver's need
 - [ ] **Reading a draft document throws, and stops at the first refusal** — breaks [DD-30 to DD-38](specs/retroactive/draft-document.md#9-findings) (DF2). Return an `Either` carrying every refusal with its kind and location.
 - [ ] **A draft document refuses two nodes with one id in one list** — breaks [DD-31](specs/retroactive/draft-document.md#9-findings) (DF1). Hold both and let the draft report `DuplicateId`. Do with Authoring F1.
 - [ ] **A draft document accepts what it should refuse** — breaks [DD-35 to DD-38](specs/retroactive/draft-document.md#9-findings): unknown properties (DF5), an uncertainty with no value (DF4), a partial comparison rule (DF7), a provenance missing a required field (DF3).
-- [ ] **A draft with a blank id of its own makes `Build` throw** — breaks [AU-14](specs/retroactive/authoring.md#7-findings) (F11). Only a document or a C# caller that supplies an id can reach it.
-- [ ] **A node with the id `CREATE_NEW` silently loses what refers to it** — breaks [AU-3 and AU-19](specs/retroactive/authoring.md#7-findings) (F12). Reached the same way. Consider fixing it in Spec A slice 7, which changes how constructors take an id.
+- [ ] **A draft with a blank id of its own makes `Build` throw** — breaks [AU-14](specs/retroactive/authoring.md#7-findings) (F11). Only a document or a C# caller that supplies an id can reach it. To be fixed in Spec A slice 7.
+- [ ] **A node with the id `CREATE_NEW` silently loses what refers to it** — breaks [AU-3 and AU-19](specs/retroactive/authoring.md#7-findings) (F12). Reached the same way. To be fixed in Spec A slice 7, which changes how constructors take an id.
 - [x] **A node above a cycle is reported as circular** — breaks [AU-31 and AU-35](specs/retroactive/authoring.md#7-findings) (F4). Report only the nodes in the cycle.
 
 ---

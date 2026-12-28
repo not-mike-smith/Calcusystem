@@ -8,6 +8,7 @@ built from.
 | Type | Kind | Symbol | Role |
 | --- | --- | --- | --- |
 | `ComparisonRule` | readonly record struct | | One landmark against another, at one strictness. The atom. |
+| `RelationshipRule` | static class | | Which two expressions a relationship can relate. `ExpressionSystem.Add` refuses the others. |
 | `EqualityOperator` | class | `·==·` `{·==·}` `{>=<}` | Values agree, to the strictness its `AgreementRule` names. |
 | `AnyToleranceOverlapOperator` | class | `{><}` | The intervals overlap at all. |
 | `MutuallyWithinToleranceOperator` | class | `{·=·}` | Each value lies within the other's band. |
