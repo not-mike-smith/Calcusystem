@@ -1,6 +1,4 @@
 using Calcusystem.Authoring.Enums;
-using Calcusystem.Core.Either;
-using Calcusystem.Core.Enums;
 using Calcusystem.Core.Identity;
 using Calcusystem.Core.Interfaces;
 using Calcusystem.DimensionedExpression.BinaryOperators;
@@ -11,6 +9,7 @@ using Calcusystem.DimensionedExpression.Names;
 using Calcusystem.DimensionedExpression.Snapshots;
 using Calcusystem.DimensionedExpression.Systems;
 using Calcusystem.Measurement.Primitives;
+using MoNet;
 
 namespace Calcusystem.Authoring.Drafts;
 
@@ -219,7 +218,7 @@ public sealed class SystemDraft
     /// that deferred one to a later read would pass here and refuse later, with no node named.
     /// </para>
     /// </remarks>
-    public Either<ExpressionSystem> Build()
+    public Outcome<ExpressionSystem> Build()
     {
         var found = new List<DraftProblem>();
         var unbuildable = new HashSet<string>();
@@ -253,7 +252,7 @@ public sealed class SystemDraft
     /// the draft that is not ready.
     /// </remarks>
     private static Failure<IReadOnlyList<DraftProblem>> Stopped(IReadOnlyList<DraftProblem> problems) =>
-        new(FailureReason.Unprocessable,
+        new(FailureCategory.Unprocessable,
             problems.Count == 1
                 ? "One problem stops this draft from building."
                 : $"{problems.Count} problems stop this draft from building.",

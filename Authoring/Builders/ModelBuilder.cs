@@ -2,13 +2,13 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using Calcusystem.Authoring.Drafts;
 using Calcusystem.Authoring.Enums;
-using Calcusystem.Core.Either;
 using Calcusystem.DimensionedExpression.BinaryOperators;
 using Calcusystem.DimensionedExpression.Enums;
 using Calcusystem.DimensionedExpression.Interfaces;
 using Calcusystem.DimensionedExpression.Systems;
 using Calcusystem.Measurement.Enums;
 using Calcusystem.Measurement.Primitives;
+using MoNet;
 
 namespace Calcusystem.Authoring.Builders;
 
@@ -242,7 +242,7 @@ public sealed class ModelBuilder
     /// The builder can be used again afterward, and each build makes a new system. Call
     /// <see cref="BuildResultExtensions.ValueOrThrow"/> on the result for an exception instead.
     /// </remarks>
-    public Either<ExpressionSystem> Build()
+    public Outcome<ExpressionSystem> Build()
     {
         var built = _draft.Build();
 

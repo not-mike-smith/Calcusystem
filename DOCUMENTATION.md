@@ -159,7 +159,8 @@ first destroys the evidence of what drifted.
 - **One word, one meaning.** The pattern language is fixed: *determined* (degrees of freedom
   only), *fully described*, *Type* (reconstruction discriminator only), *uncertainty* (never
   *error*), *snapshot* (never *state* or *memento*), *DTO*, *unset* vs *unknown*, *Result*
-  (immediate answer) vs *Outcome* (recorded judgement), *seam*, *landmark*,
+  (immediate answer) vs *Outcome* (recorded judgement; `Outcome<T>`, from the `moNet.Outcome`
+  package, is instead a value or a failure), *seam*, *landmark*,
   *subject*/*criterion*, *ladder*/*rung*, *band*.
 - **Simplified Technical English.** Short sentences, no unnecessary metaphor, no overloaded
   terms. Precision beats simplicity; simple beats complex.

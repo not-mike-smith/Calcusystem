@@ -1,8 +1,8 @@
 using Calcusystem.Analysis.Extensions;
 using Calcusystem.Api.Reports;
 using Calcusystem.Authoring.Drafts;
-using Calcusystem.Core.Either;
 using Calcusystem.Serialization.Mappers;
+using MoNet;
 using Dtos = Calcusystem.Serialization.Dtos;
 
 namespace Calcusystem.Api.Workflows;
@@ -21,12 +21,12 @@ public sealed class DraftWorkflow
     public IReadOnlyList<DraftProblem> Problems(SystemDraft draft) => draft.Validate();
 
     /// <summary>The built system in its saved form, or the problems that stopped it.</summary>
-    public Either<Dtos.ExpressionSystem> Build(SystemDraft draft) =>
+    public Outcome<Dtos.ExpressionSystem> Build(SystemDraft draft) =>
         draft.Build().Map(system => new SerializingMapper().Map(system));
 
     /// <summary>Which parts of the built system can be solved, or the problems that stopped the build.</summary>
     /// <remarks>Flattened once and then decomposed, so the count and the parts come from one pass.</remarks>
-    public Either<DecompositionReport> Decompose(SystemDraft draft) =>
+    public Outcome<DecompositionReport> Decompose(SystemDraft draft) =>
         draft.Build().Map(system =>
         {
             var flat = system.Flatten();
@@ -38,6 +38,6 @@ public sealed class DraftWorkflow
     /// Values come from the draft's own nodes. There is no per-request override, which a draft does not need —
     /// an editor sets a value on the node and posts the draft again.
     /// </remarks>
-    public Either<CalculationReport> Calculate(SystemDraft draft) =>
+    public Outcome<CalculationReport> Calculate(SystemDraft draft) =>
         draft.Build().Map(system => Reporting.Report(system.Calculate()));
 }

@@ -27,7 +27,7 @@ Library assemblies stacked bottom-up, with the web app at the top, and a matchin
 
 | Assembly / namespace | Directory | Depends on | What it does |
 | --- | --- | --- | --- |
-| `Calcusystem.Core` | [`Core/`](Core/README.md) | — | The basement: shared identity (`IIdentified`, `IdBase`), the persistence seams (`ISnapshotting`, `ISnapshottingNode`, `INodeResolver`), and `Either<T>` for an operation that may fail without throwing. |
+| `Calcusystem.Core` | [`Core/`](Core/README.md) | — | The basement: shared identity (`IIdentified`, `IdBase`), the persistence seams (`ISnapshotting`, `ISnapshottingNode`, `INodeResolver`). |
 | `Calcusystem.Measurement` | [`Measurement/`](Measurement/README.md) | `Calcusystem.Core` | Physical quantities with KMS-normalized units, dimensional algebra, a unified `Measurand` value type, and uncertainty propagation. The foundation. |
 | `Calcusystem.DimensionedExpression` | [`DimensionedExpression/`](DimensionedExpression/README.md) | `Measurement` (+ `Core`) | Trees of dimensioned variables and formulas (`IExpression`), binary operators for equality/tolerance/ordering constraints, and the `ExpressionSystem` container. |
 | `Calcusystem.Serialization` | [`Serialization/`](Serialization/README.md) | `DimensionedExpression`, `Authoring` | Maps an `ExpressionSystem` or a `SystemDraft` to/from flat, id-referenced DTOs for persistence (object mapping, not byte encoding). |
@@ -38,7 +38,7 @@ Library assemblies stacked bottom-up, with the web app at the top, and a matchin
 
 Above them sits [`web/`](web/README.md), the editor — React + TypeScript + Vite, talking to `Calcusystem.Api`. It is not a .NET project, so it is lower-case and absent from the solution. Its types are **generated** from the API's OpenAPI document rather than written, so the client's idea of the wire cannot drift from the server's.
 
-Each assembly has a matching `*.Test` project holding its xUnit suite. `Api.Test` runs its suite over real HTTP through `WebApplicationFactory`, because model binding, the JSON options and the status mapping are most of what that layer is. `Core.Test` covers only the two things there with behavior — `IdBase` and `Either/`; its interfaces are exercised through the layers that implement them.
+Each assembly has a matching `*.Test` project holding its xUnit suite. `Api.Test` runs its suite over real HTTP through `WebApplicationFactory`, because model binding, the JSON options and the status mapping are most of what that layer is. `Core.Test` covers only `IdBase`, the one type there with behavior; its interfaces are exercised through the layers that implement them.
 
 ### Naming: directories, assemblies, and namespaces
 

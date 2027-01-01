@@ -92,7 +92,7 @@ A document that cannot be **held** as a draft is refused when read. A document t
 | DD-37 | A comparison rule with one or two of its three fields (DD-23). | — | Untested |
 | DD-38 | A provenance missing a field its kind requires (DD-26). | — | Untested |
 
-**Reading returns an `Either`.** Its failure carries every refusal found, not just the first, each with a refusal kind (an enum) and where in the document it is. The *Raised as* column is today's behavior. **Known bug:** refusals are four exception types, and each stops at the first ([DF2](#9-findings)).
+**Reading returns an `Outcome`.** Its failure carries every refusal found, not just the first, each with a refusal kind (an enum) and where in the document it is. The *Raised as* column is today's behavior. **Known bug:** refusals are four exception types, and each stops at the first ([DF2](#9-findings)).
 
 ## 8. Not specified
 
@@ -109,7 +109,7 @@ Decided 2026-11-11.
 | # | Behavior found | Decision |
 | --- | --- | --- |
 | DF1 | Two nodes in one list with the same id are **refused** (DD-31), which predates Authoring F1. | **Bug:** hold both and let the draft report `DuplicateId`. Reporting is friendlier than refusing. |
-| DF2 | Refusals arrive as **four exception types**, each stopping at the first. | **Bug:** reading returns an `Either` whose failure carries every refusal, each with a kind and a location. |
+| DF2 | Refusals arrive as **four exception types**, each stopping at the first. | **Bug:** reading returns an `Outcome` whose failure carries every refusal, each with a kind and a location. |
 | DF3 | A reference provenance with no `Citation`, or a model provenance with no `ModelName`, is **accepted**. Confirmed with a throwaway test. | **Bug:** refuse it (DD-38). |
 | DF4 | An uncertainty with no value is **dropped silently.** Confirmed with a throwaway test. | **Bug:** refuse it (DD-36). |
 | DF5 | Unknown properties are **ignored** (DD-4). | **Bug:** refuse them (DD-35) until drafts report warnings. A newer minor version then fails to open in an older reader; a user who knows what they are doing can edit the version number and take the consequences. |

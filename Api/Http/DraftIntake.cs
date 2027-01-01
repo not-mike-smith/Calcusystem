@@ -1,7 +1,6 @@
 using Calcusystem.Authoring.Drafts;
-using Calcusystem.Core.Either;
-using Calcusystem.Core.Enums;
 using Calcusystem.Serialization.Mappers;
+using MoNet;
 using Dtos = Calcusystem.Serialization.Dtos;
 
 namespace Calcusystem.Api.Http;
@@ -23,9 +22,9 @@ public static class DraftIntake
     /// that one call, so nothing else's failure can arrive dressed as a bad request.
     /// </para>
     /// </remarks>
-    public static Either<SystemDraft> Read(Dtos.SystemDraft? wire)
+    public static Outcome<SystemDraft> Read(Dtos.SystemDraft? wire)
     {
-        if (wire is null) return new Failure(FailureReason.Invalid, "No draft was posted.");
+        if (wire is null) return new Failure(FailureCategory.Invalid, "No draft was posted.");
 
         try
         {
@@ -34,7 +33,7 @@ public static class DraftIntake
         catch (Exception e) when (e is FormatException or InvalidOperationException or NotImplementedException
                                       or ArgumentException)
         {
-            return new Failure(FailureReason.Invalid, e.Message);
+            return new Failure(FailureCategory.Invalid, e.Message);
         }
     }
 }

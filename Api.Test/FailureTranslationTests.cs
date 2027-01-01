@@ -1,29 +1,29 @@
 using Calcusystem.Api.Http;
-using Calcusystem.Core.Enums;
 using FluentAssertions;
+using MoNet;
 
 namespace Calcusystem.Api.Test;
 
 /* The one place the domain's failures become HTTP. */
 public class FailureTranslationTests
 {
-    /* The guard that matters: a reason added to the enum and forgotten here would otherwise be served as a 500
+    /* The guard that matters: a category added to the enum and forgotten here would otherwise be served as a 500
        with no sign anything was missed. */
     [Fact]
-    public void EveryFailureReasonHasAStatusCode()
+    public void EveryFailureCategoryHasAStatusCode()
     {
         var translating = () =>
         {
-            foreach (var reason in Enum.GetValues<FailureReason>()) FailureTranslation.StatusFor(reason);
+            foreach (var category in Enum.GetValues<FailureCategory>()) FailureTranslation.StatusFor(category);
         };
 
         translating.Should().NotThrow();
     }
 
     [Fact]
-    public void NoFailureReasonIsServedAsSuccess()
+    public void NoFailureCategoryIsServedAsSuccess()
     {
-        Enum.GetValues<FailureReason>().Select(FailureTranslation.StatusFor)
+        Enum.GetValues<FailureCategory>().Select(FailureTranslation.StatusFor)
             .Should().OnlyContain(status => status >= 400);
     }
 
@@ -32,7 +32,7 @@ public class FailureTranslationTests
     [Fact]
     public void AnUnbuildableDraftAndAnUnreadablePayloadDoNotShareAStatus()
     {
-        FailureTranslation.StatusFor(FailureReason.Unprocessable)
-            .Should().NotBe(FailureTranslation.StatusFor(FailureReason.Invalid));
+        FailureTranslation.StatusFor(FailureCategory.Unprocessable)
+            .Should().NotBe(FailureTranslation.StatusFor(FailureCategory.Invalid));
     }
 }

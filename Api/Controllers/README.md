@@ -20,7 +20,7 @@ public IActionResult Calculate([FromBody] Dtos.SystemDraft draft) =>
     this.Respond(DraftIntake.Read(draft).Then(workflow.Calculate));
 ```
 
-`DraftIntake.Read` gives an `Either`, `Then` runs the work only if reading succeeded, and `Respond`
+`DraftIntake.Read` gives an `Outcome`, `Then` runs the work only if reading succeeded, and `Respond`
 serves a 200 or a problem document. Nothing branches on a status code here.
 
 ## Guarantees

@@ -80,7 +80,7 @@ text ──parse──▶ JSON ──envelope──▶ kind, version ──migra
 ```
 
 1. **Migration runs during deserialization,** on the JSON, one minor step at a time. A step works on JSON rather than on DTO classes, because the older shapes no longer exist as classes.
-2. **Reading returns `Either<SystemDraft>`** (draft-document DF2). The failure carries **every** refusal found, each with:
+2. **Reading returns `Outcome<SystemDraft>`** (draft-document DF2). The failure carries **every** refusal found, each with:
    - a **kind**, from a new enum: `NotJson`, `UnknownKind`, `VersionMissing`, `NewerVersion`, `MajorVersion`, and the content refusals of draft-document DD-30 to DD-38;
    - a **location**, as a JSON path (`$.Draft.Expressions[3].Uncertainty`);
    - a message for people.
@@ -165,7 +165,7 @@ Not built in B, and kept possible:
 Each slice can merge on its own. The draft-document Known Bugs fold into the first two.
 
 1. **Conventions.** The JSON conventions move into `Serialization`; property names match without regard to case (DF6).
-2. **Reading returns `Either`.** Every refusal collected, with kind and location (DF2), and the content refusals fixed: duplicate ids held (DF1), unknown properties, an uncertainty with no value, a partial rule and a provenance missing a field refused (DF3, DF4, DF5, DF7).
+2. **Reading returns `Outcome`.** Every refusal collected, with kind and location (DF2), and the content refusals fixed: duplicate ids held (DF1), unknown properties, an uncertainty with no value, a partial rule and a provenance missing a field refused (DF3, DF4, DF5, DF7).
 3. **The envelope and version 1.0.0.** Kind and version checks, the migration chain with a test-only step, the writer, and a corpus of saved Example documents per version as test fixtures.
 4. **The API routes and the editor:** save, open, and `localStorage` through the document.
 5. **The command-line tool.**
