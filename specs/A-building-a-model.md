@@ -118,7 +118,7 @@ formula text (H) ──────┘
 ```
 
 1. **One door.** The builder, the editor and (later) formula text all produce drafts. `SystemDraft.Build` is the only code that turns a model into domain nodes. This reverses Spec H's earlier "two front doors" decision.
-2. **Mistakes are problems, not exceptions.** A modelling mistake (dimensions that do not agree, a missing value, a duplicate name) becomes a `DraftProblem` from `Build()`, which returns `Either<ExpressionSystem>`. The builder throws only for a programming mistake, such as a null argument or a receipt from a different builder.
+2. **Mistakes are problems, not exceptions.** A modelling mistake (dimensions that do not agree, a missing value, a duplicate name) becomes a `DraftProblem` from `Build()`, which returns `Outcome<ExpressionSystem>`. The builder throws only for a programming mistake, such as a null argument or a receipt from a different builder.
    - A caller who wants an exception calls `ValueOrThrow()` on the result. It builds the exception from the failure, listing every draft problem. It lives in `Authoring`, because `Core` does not know what a draft problem is (decision S4-5).
    - **A problem says which node it is about without its id.** The builder starts each message with the node's kind, its operands and its name, such as `Sum(L, m) 'total'` (decision S4-1).
 3. **Receipts.** Each builder method that makes an expression returns an `ExpressionReceipt`, which stands for the draft node it made. A receipt is what later methods take as an operand. It is not an `IExpression`, so nothing can calculate with it until `Build()`.
@@ -128,7 +128,7 @@ formula text (H) ──────┘
    var m = bldr.Variable("m", Mass.Kilogram.Quantity(2).WithoutUncertainty());
    var a = bldr.Variable("a", Acceleration.MeterPerSecondSquared.Quantity(3).WithoutUncertainty());
    var F = bldr.Product([m, a], name: "F");   // takes receipts, returns a receipt
-   var built = bldr.Build();                  // Either<ExpressionSystem>; the node named "F" exists only now
+   var built = bldr.Build();                  // Outcome<ExpressionSystem>; the node named "F" exists only now
    ```
 
    **A receipt is a new, opaque type,** an immutable record. It exposes nothing that could break the draft, it knows which builder made it, and the builder refuses a receipt from another builder. Knowing its builder is also what a fluent layer or C# operators need (section 5).
@@ -239,7 +239,7 @@ bldr.Product(
     ],
     name: "t_drain");
 
-Either<ExpressionSystem> built = bldr.Build();   // the system, or every problem at once
+Outcome<ExpressionSystem> built = bldr.Build();   // the system, or every problem at once
 ```
 
 Printed:
@@ -342,7 +342,7 @@ Each slice can merge on its own. The retroactive Authoring spec comes first (sec
 | Q17 | One list or two | One list for constants and reference values, named `Givens`. |
 | Q3 | Name scope | One namespace across expressions and relationships. |
 | Q16 | The receipt type | A new opaque type that knows its builder. |
-| Q18 | A build that throws | `Either` is enough; a small helper may build the exception from a failure. |
+| Q18 | A build that throws | `Outcome` is enough; a small helper may build the exception from a failure. |
 | Q8 (rest) | Provenance on fixed values | Optional on constants and on reference values. A reference value without provenance becomes a warning once drafts report warnings. |
 | Q12 | Marking correlation in printed text | Brackets with a tag, such as `⟦V·I_total⟧ᶜ`; a correlated power prints as `x^n`. |
 | — | Relationship symbols in printed text | The operator's own `Symbol`, verbatim. |
@@ -376,7 +376,7 @@ Each slice can merge on its own. The retroactive Authoring spec comes first (sec
 | S4-2 | Correlation on a quotient | Not offered by the builder, though the domain has it. E1 moves correlation from the node to the pair, so it would be removed again. The Serialization test of a correlated quotient builds it through a draft, not the builder, in slice 6. |
 | S4-3 | Relationship methods | `Equality`, `SimpleComparison` and `Compare`. `Compare` takes a `BinaryOperatorType` and throws for the two kinds that need more than that. All take an optional name, description and provenance, and return nothing, because nothing takes a relationship as an operand. A fluent form is wanted, and is tried in slice 8. |
 | S4-4 | A constant's value in the builder | A `Quantity`, which has no uncertainty, so a constant with uncertainty cannot be written. A reference value takes a `Measurand`. |
-| S4-5 | `ValueOrThrow()` | An extension on `Either<ExpressionSystem>` in `Authoring`. |
+| S4-5 | `ValueOrThrow()` | An extension on `Outcome<ExpressionSystem>` in `Authoring`. |
 | S4-6 | The builder's draft | Not exposed. It would show ids and let a caller change the draft behind the builder. Spec B may add a way to save it. |
 | S4-7 | F11 and F12 | Both are fixed in slice 7. |
 | S4-8 | What a builder method returns | `ExpressionReceipt`, a sealed record. The name says it is not the expression itself, and leaves "handle" as a verb. Decided 2026-12-03, after slice 4's review. |

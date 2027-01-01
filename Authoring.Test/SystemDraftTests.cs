@@ -1,7 +1,5 @@
 using Calcusystem.Authoring.Drafts;
 using Calcusystem.Authoring.Enums;
-using Calcusystem.Core.Either;
-using Calcusystem.Core.Enums;
 using Calcusystem.DimensionedExpression.Enums;
 using Calcusystem.DimensionedExpression.Expressions;
 using Calcusystem.DimensionedExpression.Provenance;
@@ -9,6 +7,7 @@ using Calcusystem.DimensionedExpression.Systems;
 using Calcusystem.Measurement.Primitives;
 using Calcusystem.Measurement.Uncertainties;
 using FluentAssertions;
+using MoNet;
 using Xunit;
 
 namespace Calcusystem.Authoring.Test;
@@ -195,14 +194,14 @@ public class SystemDraftTests
         var built = draft.Build();
 
         built.TryGetFailure(out var failure).Should().BeTrue();
-        failure!.Reason.Should().Be(FailureReason.Unprocessable, "the draft is not ready, the request was fine");
+        failure!.Category.Should().Be(FailureCategory.Unprocessable, "the draft is not ready, the request was fine");
 
         failure.Should().BeOfType<Failure<IReadOnlyList<DraftProblem>>>()
             .Which.Detail.Should().HaveCount(3).And.BeEquivalentTo(draft.Validate());
     }
 
     /* A caller that only needs to know whether it worked never sees the detail, which is the point of attaching
-       it by subtyping rather than by a second type parameter on Either. */
+       it by subtyping rather than by a second type parameter on Outcome. */
     [Fact]
     public void ACallerThatOnlyAsksWhetherItBuiltNeedsNoneOfThat()
     {

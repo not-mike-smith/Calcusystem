@@ -50,8 +50,8 @@ Test names below are in `Authoring.Test/SystemDraftTests.cs` unless stated.
 
 | Id | Rule | Test |
 | --- | --- | --- |
-| AU-14 | `Build()` returns an `Either<ExpressionSystem>`: the system when there are no problems, otherwise a failure. **There is no third outcome,** and `Build` does not throw because a model is wrong. | `AFailedBuildCarriesEveryProblemAsTheFailuresDetail` |
-| AU-15 | A failure is a `Failure<IReadOnlyList<DraftProblem>>` with reason `Unprocessable`, carrying **every** problem found. | `AFailedBuildCarriesEveryProblemAsTheFailuresDetail`, `ARelationshipAcrossDimensionalitiesIsReportedBesideOtherProblems`, `ACallerThatOnlyAsksWhetherItBuiltNeedsNoneOfThat` |
+| AU-14 | `Build()` returns an `Outcome<ExpressionSystem>`: the system when there are no problems, otherwise a failure. **There is no third outcome,** and `Build` does not throw because a model is wrong. | `AFailedBuildCarriesEveryProblemAsTheFailuresDetail` |
+| AU-15 | A failure is a `Failure<IReadOnlyList<DraftProblem>>` with category `Unprocessable`, carrying **every** problem found. | `AFailedBuildCarriesEveryProblemAsTheFailuresDetail`, `ARelationshipAcrossDimensionalitiesIsReportedBesideOtherProblems`, `ACallerThatOnlyAsksWhetherItBuiltNeedsNoneOfThat` |
 | AU-16 | `Validate()` returns exactly the problems a `Build()` of the same draft would carry, and is empty exactly when `Build()` succeeds. | `ValidateAndBuildNeverDisagree` |
 | AU-17 | **Building reads the draft and changes nothing in it.** Each build makes a new system. | `EachBuildMakesANewSystemWithTheDraftsIdNameAndDescription` |
 | AU-18 | The built system has the draft's id, name and description. | `EachBuildMakesANewSystemWithTheDraftsIdNameAndDescription` |

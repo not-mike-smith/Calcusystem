@@ -24,7 +24,7 @@ var doubled = draft.AddExpression(ExpressionDraftType.Sum);
 doubled.OperandIds.Add(m.Id);
 doubled.OperandIds.Add(m.Id);
 
-var built = draft.Build();   // Either<ExpressionSystem>
+var built = draft.Build();   // Outcome<ExpressionSystem>
 ```
 
 Fixed values have adders of their own, which set what each kind reads:

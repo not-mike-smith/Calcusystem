@@ -7,6 +7,10 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <PackageReference Include="moNet.Outcome" Version="0.1.0" />
+    </ItemGroup>
+
+    <ItemGroup>
       <ProjectReference Include="..\Measurement\Measurement.csproj" />
       <ProjectReference Include="..\DimensionedExpression\DimensionedExpression.csproj" />
     </ItemGroup>

@@ -2,8 +2,6 @@ using System.Reflection;
 using Calcusystem.Authoring.Builders;
 using Calcusystem.Authoring.Drafts;
 using Calcusystem.Authoring.Enums;
-using Calcusystem.Core.Either;
-using Calcusystem.Core.Enums;
 using Calcusystem.DimensionedExpression.BinaryOperators;
 using Calcusystem.DimensionedExpression.Enums;
 using Calcusystem.DimensionedExpression.Expressions;
@@ -15,6 +13,7 @@ using Calcusystem.Measurement.Extensions;
 using Calcusystem.Measurement.Primitives;
 using Calcusystem.Measurement.Units;
 using FluentAssertions;
+using MoNet;
 using Xunit;
 
 namespace Calcusystem.Authoring.Test;
@@ -530,7 +529,7 @@ public class ModelBuilderTests
     [Fact]
     public void ValueOrThrowOnAFailureWithNoProblemsGivesItsMessage()
     {
-        Either<ExpressionSystem> failed = new Failure(FailureReason.Invalid, "not a model");
+        Outcome<ExpressionSystem> failed = new Failure(FailureCategory.Invalid, "not a model");
 
         failed.Invoking(f => f.ValueOrThrow()).Should().Throw<ModelBuildException>()
             .WithMessage("not a model").Which.Problems.Should().BeEmpty();

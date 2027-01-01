@@ -97,9 +97,9 @@ A failed build, on the same payload with a node whose kind nobody chose:
 
 ## What a failure looks like, and why
 
-Everything below this layer answers with `Either<T>` and never throws for a model that is wrong. `Http/FailureTranslation` is the **only** place in Calcusystem that turns one of those into a status code.
+Everything below this layer answers with `Outcome<T>` and never throws for a model that is wrong. `Http/FailureTranslation` is the **only** place in Calcusystem that turns one of those into a status code.
 
-| `FailureReason` | Status |
+| `FailureCategory` | Status |
 | --- | --- |
 | `NotFound` | 404 |
 | `Invalid` | 400 |
@@ -107,12 +107,18 @@ Everything below this layer answers with `Either<T>` and never throws for a mode
 | `Conflict` | 409 |
 | `Unsupported` | 501 |
 | `Unexpected` | 500 |
+| `Unauthenticated` | 401 |
+| `Forbidden` | 403 |
+| `Unavailable` | 503 |
+| `TimedOut` | 504 |
+| `RateLimited` | 429 |
+| `DependencyFailed` | 502 |
 
-That table is the reason `FailureReason` is a domain enum rather than an `HttpStatusCode`. The domain does not have to choose between `400` and `422` for a half-built model, and `Calcusystem.Analysis` does not have to speak HTTP to report that something failed.
+`FailureCategory` comes from the [`moNet.Outcome`](https://www.nuget.org/packages/moNet.Outcome) package, and is not an `HttpStatusCode`. The domain does not have to choose between `400` and `422` for a half-built model, and `Calcusystem.Analysis` does not have to speak HTTP to report that something failed.
 
-**A problem document carries two things a plain `ProblemDetails` does not.** `reason` is the domain enum as a string, because several reasons share a status code and an enum is what a client can branch on without reading prose. `problems` is every `DraftProblem` behind an unbuildable draft — an editor has to mark up each node at fault, so one message naming the first would send it back to guessing which others there are.
+**A problem document carries two things a plain `ProblemDetails` does not.** `reason` is the `FailureCategory` by name, so a client can branch on it without reading prose. `problems` is every `DraftProblem` behind an unbuildable draft — an editor has to mark up each node at fault, so one message naming the first would send it back to guessing which others there are.
 
-That list arrives by a type test for `Failure<IReadOnlyList<DraftProblem>>`. A signature returning `Either<ExpressionSystem>` does not advertise what its failures carry, which is the documented cost of that shape; this is the layer that knows.
+That list arrives by a type test for `Failure<IReadOnlyList<DraftProblem>>`. A signature returning `Outcome<ExpressionSystem>` does not advertise what its failures carry, which is the documented cost of that shape; this is the layer that knows.
 
 ---
 

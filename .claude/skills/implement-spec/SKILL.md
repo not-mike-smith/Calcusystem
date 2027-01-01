@@ -59,7 +59,7 @@ Each question is a reason to rework (step 6):
 5. **Duplication:** does anything re-implement what already exists?
 6. **Layers:** is any abstraction unnecessary?
 7. **Purity:** could an impure function reasonably be pure, or a non-idempotent one idempotent?
-8. **Failure:** is each failure reported the codebase's way? A modelling mistake is data (a problem, an `Either`), and only a programming mistake throws.
+8. **Failure:** is each failure reported the codebase's way? A modelling mistake is data (a problem, an `Outcome`), and only a programming mistake throws.
 9. **Ripple:** does a change cross into DTOs, the API's generated web types (`web/src/api/schema.d.ts`), the editor, or stored documents? Each crossing is part of the slice.
 10. **Concurrency:** if performance matters here, do the contracts allow safe parallel use?
 

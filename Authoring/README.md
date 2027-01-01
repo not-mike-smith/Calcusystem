@@ -2,7 +2,7 @@
 
 Holds a system while someone is still building it, and turns it into an `ExpressionSystem` once it is coherent.
 
-Depends on `DimensionedExpression` and `Measurement`. Nothing depends on it — it sits beside `Serialization` and `Analysis`, not under them.
+Depends on `DimensionedExpression`, `Measurement` and the [`moNet.Outcome`](https://www.nuget.org/packages/moNet.Outcome) package. Nothing depends on it — it sits beside `Serialization` and `Analysis`, not under them.
 
 ---
 
@@ -111,7 +111,7 @@ The two are told apart by spreading a mark from the failures through the leftove
 
 So the two cannot disagree about whether a draft is valid. Had `Validate` been written separately it would be a second answer to one question, and the interesting failure is the one where it says a draft is fine and the build then throws.
 
-`Build` answers with an `Either<ExpressionSystem>` from `Calcusystem.Core`. A failure carries **every** problem, as a `Failure<IReadOnlyList<DraftProblem>>` — one message naming the first would be useless to an editor that has to mark them all. `Validate` recovers that list; a caller that only wants to know whether it worked reads `DidFail` and never sees it.
+`Build` answers with an `Outcome<ExpressionSystem>` from the `moNet.Outcome` package (namespace `MoNet`). A failure carries **every** problem, as a `Failure<IReadOnlyList<DraftProblem>>` — one message naming the first would be useless to an editor that has to mark them all. `Validate` recovers that list; a caller that only wants to know whether it worked reads `DidFail` and never sees it.
 
 ---
 
